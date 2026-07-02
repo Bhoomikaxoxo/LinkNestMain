@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>LinkNest</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Beau+Rivage&family=Cormorant+Garamond:wght@400;500&family=Inter:wght@300;400;500;600&family=Montserrat:wght@500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: #000;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      height: 100%;
+    }
+
+    #bg-video {
+      position: fixed;
+      inset: 0;
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    #overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Nav */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 80px;
+      padding: 0 56px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ring-icon {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 0 10px rgba(195, 122, 154, 0.7));
+    }
+
+    .ring-icon svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .wordmark {
+      text-transform: uppercase;
+      letter-spacing: 0.6em;
+      font-size: 24px;
+      font-weight: 500;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      color: #FFF6F4;
+      margin-left: 4px;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 34px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 34px;
+    }
+
+    .nav-links a {
+      pointer-events: auto;
+      text-decoration: none;
+      text-transform: uppercase;
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      color: rgba(247, 236, 230, 0.7);
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: #fff;
+    }
+
+    .btn-signin {
+      pointer-events: auto;
+      text-decoration: none;
+      background: rgba(25, 18, 30, 0.45);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 999px;
+      padding: 18px 36px;
+      box-shadow: 0 0 20px rgba(255, 45, 107, 0.12);
+      color: #FFF6F4;
+      font-size: 13px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-family: 'Montserrat', sans-serif;
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .btn-signin:hover {
+      background: rgba(35, 24, 40, 0.55);
+      box-shadow: 0 0 28px rgba(255, 45, 107, 0.2);
+    }
+
+    /* Hero */
+    .hero {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 22vh;
+    }
+
+    .hero-label {
+      text-transform: uppercase;
+      letter-spacing: 0.42em;
+      font-size: 14px;
+      font-weight: 400;
+      font-family: 'Inter', sans-serif;
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 24px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-family: 'Beau Rivage', cursive;
+      font-weight: 400;
+      font-size: clamp(72px, 11vw, 160px);
+      letter-spacing: 0;
+      background: linear-gradient(to bottom, #FFFFFF, #F6D9E3, #F4A8C4);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 40px rgba(255, 110, 180, 0.15));
+    }
+
+    .hero-description {
+      margin: -28px 0 0;
+      max-width: 560px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 19px;
+      font-weight: 400;
+      line-height: 1.7;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .cta-group {
+      display: flex;
+      justify-content: center;
+      margin-top: 56px;
+    }
+
+    .btn-primary {
+      pointer-events: auto;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 18px 40px;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(40px) saturate(150%);
+      -webkit-backdrop-filter: blur(40px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      transition: background 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+    }
+
+    .btn-primary:hover {
+      background: rgba(255, 255, 255, 0.25);
+      box-shadow: 0 10px 40px rgba(255, 45, 107, 0.25), inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+
+    @media (max-width: 760px) {
+      .nav-links {
+        display: none;
+      }
+
+      .navbar {
+        padding: 20px 24px;
+      }
+    }
+
+    /* Login Modal */
+    .modal-wrapper {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      background: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .modal-wrapper.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .login-glass-panel {
+      position: relative;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(40px) saturate(120%);
+      -webkit-backdrop-filter: blur(40px) saturate(120%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 24px;
+      padding: 24px 32px;
+      width: 100%;
+      max-width: 420px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+      color: white;
+      box-sizing: border-box;
+      text-align: center;
+      transform: translateY(20px) scale(0.95);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-wrapper.active .login-glass-panel {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 28px;
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+      transition: color 0.2s;
+    }
+
+    .modal-close:hover {
+      color: #fff;
+    }
+
+    .login-header {
+      margin-bottom: 16px;
+    }
+
+    .login-header h2 {
+      font-family: 'Beau Rivage', cursive;
+      font-size: 38px;
+      margin: 0 0 6px;
+      font-weight: 400;
+      background: linear-gradient(to bottom, #FFFFFF, #F6D9E3);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .login-header p {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.7);
+      margin: 0;
+    }
+
+    .input-group {
+      position: relative;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .input-group svg {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.5);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      width: 18px;
+      height: 18px;
+      z-index: 2;
+    }
+
+    .input-group svg.icon-left {
+      left: 16px;
+    }
+
+    .input-group svg.icon-right {
+      right: 16px;
+      cursor: pointer;
+    }
+
+    .input-group svg.icon-right:hover {
+      stroke: rgba(255, 255, 255, 0.8);
+    }
+
+    .login-form input {
+      width: 100%;
+      height: 44px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 0 44px;
+      color: white;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      box-sizing: border-box;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .login-form input::placeholder {
+      color: rgba(255, 255, 255, 0.4);
+    }
+    
+
+    .login-form input:focus {
+      border-color: rgba(255, 110, 180, 0.5);
+      background: rgba(0, 0, 0, 0.4);
+      outline: none;
+    }
+
+    .form-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      font-size: 13px;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .remember-me {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255, 255, 255, 0.6);
+      cursor: pointer;
+    }
+
+    .remember-me input {
+      display: none;
+    }
+
+    .checkmark {
+      width: 14px;
+      height: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .remember-me input:checked+.checkmark {
+      background: #c37a9a;
+      border-color: #c37a9a;
+    }
+
+    .remember-me input:checked+.checkmark::after {
+      content: '';
+      width: 4px;
+      height: 8px;
+      border: solid white;
+      border-width: 0 1.5px 1.5px 0;
+      transform: rotate(45deg) translateY(-1px);
+    }
+
+    .forgot-pwd {
+      color: #c37a9a;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .forgot-pwd:hover {
+      color: #f4a8c4;
+    }
+
+    .btn-login {
+      width: 100%;
+      height: 44px;
+      border-radius: 22px;
+      border: none;
+      background: linear-gradient(to right, #d38ba6, #a15579);
+      color: white;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: 2px;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(161, 85, 121, 0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-login:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(161, 85, 121, 0.4);
+    }
+
+    .btn-login:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: 0 10px 20px rgba(161, 85, 121, 0.15);
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      text-align: center;
+      margin: 16px 0 12px;
+      color: rgba(255, 255, 255, 0.4);
+      font-size: 11px;
+      font-family: 'Montserrat', sans-serif;
+      letter-spacing: 1.5px;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .divider span {
+      padding: 0 12px;
+    }
+
+    .social-login {
+      display: flex;
+      justify-content: center;
+    }
+
+    .btn-social {
+      width: 70px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .btn-social:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-social svg {
+      width: 20px;
+      height: 20px;
+      fill: white;
+    }
+
+    .login-footer {
+      margin-top: 16px;
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.6);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .login-footer a {
+      color: #d38ba6;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .login-footer a:hover {
+      color: #f4a8c4;
+    }
+
+    /* Password requirements checklist */
+    .pwd-requirements {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, opacity 0.3s ease, margin 0.3s ease;
+      margin: 0;
+      text-align: left;
+    }
+
+    .pwd-requirements.visible {
+      max-height: 200px;
+      opacity: 1;
+      margin: -4px 0 12px;
+    }
+
+    .pwd-requirements ul {
+      list-style: none;
+      margin: 0;
+      padding: 8px 10px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .pwd-requirements li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.45);
+      transition: color 0.2s;
+    }
+
+    .pwd-requirements li.met {
+      color: #7be0a8;
+    }
+
+    .pwd-requirements li .req-icon {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .pwd-requirements li.met .req-icon {
+      background: #7be0a8;
+      border-color: #7be0a8;
+    }
+
+    .pwd-requirements li.met .req-icon::after {
+      content: '';
+      width: 3px;
+      height: 6px;
+      border: solid #19122e;
+      border-width: 0 1.5px 1.5px 0;
+      transform: rotate(45deg) translateY(-1px);
+    }
+    
+    .auth-error {
+      color: #ff4a7d;
+      font-size: 13px;
+      margin-top: 12px;
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <video id="bg-video" autoplay loop muted playsinline poster="purple-desert/purple-desert.jpg">
+    <source src="purple-desert/purple-desert.mp4" type="video/mp4">
+  </video>
+
+  <div id="overlay">
+    <nav class="navbar">
+      <div class="nav-left">
+        <div class="ring-icon">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f4a8c4" />
+                <stop offset="50%" stop-color="#c37a9a" />
+                <stop offset="100%" stop-color="#6a1b9a" />
+              </linearGradient>
+            </defs>
+            <circle cx="16" cy="16" r="13.5" stroke="url(#ringGrad)" stroke-width="3" />
+          </svg>
+        </div>
+        <div class="wordmark">LinkNest</div>
+      </div>
+      <div class="nav-right">
+        <div class="nav-links">
+          <a href="#">Explore</a>
+          <a href="#">Features</a>
+          <a href="#">About</a>
+        </div>
+        <a href="#" class="btn-signin" id="nav-btn-signin">Sign In</a>
+      </div>
+    </nav>
+
+    <div class="hero">
+      <div class="hero-label">Your Links.<br>One Universe.</div>
+      <h1 class="hero-title">LinkNest</h1>
+      <p class="hero-description">Store, organize and rediscover every link you've ever saved—from repositories and
+        articles to videos and inspiration.</p>
+
+      <div class="cta-group">
+        <a href="#" class="btn-primary" id="hero-btn-signin">Enter Your Universe &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login Modal -->
+  <div id="login-modal" class="modal-wrapper">
+    <div class="login-glass-panel">
+      <button class="modal-close" aria-label="Close modal">&times;</button>
+      <div class="login-header">
+        <h2>Welcome Back</h2>
+        <p>Log in to access your universe.</p>
+      </div>
+      <form class="login-form">
+        <div class="input-group">
+          <svg class="icon-left" viewBox="0 0 24 24">
+             <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+             <polyline points="22,6 12,13 2,6"></polyline>
+          </svg>
+          <input type="email" id="login-email" placeholder="Email address" required />
+        </div>
+        <div class="input-group">
+          <svg class="icon-left" viewBox="0 0 24 24">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <input type="password" id="login-password" placeholder="Password" required />
+          <svg class="icon-right toggle-password" viewBox="0 0 24 24">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </div>
+        <div class="form-row">
+          <label class="remember-me">
+            <input type="checkbox" />
+            <span class="checkmark"></span>
+            Remember me
+          </label>
+          <a href="#" class="forgot-pwd">Forgot password?</a>
+        </div>
+        <button type="button" id="btn-login-submit" class="btn-login">
+          LOG IN &nbsp;<span>&rarr;</span>
+        </button>
+        <div id="login-error" class="auth-error">Error message here</div>
+      </form>
+
+      <div class="divider">
+        <span>OR CONTINUE WITH</span>
+      </div>
+
+      <div class="social-login">
+        <!-- Only Google as requested -->
+        <button type="button" class="btn-social btn-google-login" aria-label="Sign in with Google">
+          <svg viewBox="0 0 24 24" style="stroke: none;">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="white" />
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="white" />
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="white" />
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="white" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="login-footer">
+        Don't have an account? <a href="#" id="link-to-signup">Sign up</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Signup Modal -->
+  <div id="signup-modal" class="modal-wrapper">
+    <div class="login-glass-panel">
+      <button class="modal-close" aria-label="Close modal">&times;</button>
+      <div class="login-header">
+        <h2>Create Your Account</h2>
+        <p>Join LinkNest and start building your universe.</p>
+      </div>
+      <form class="login-form">
+        <div class="input-group">
+          <svg class="icon-left" viewBox="0 0 24 24">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <input type="text" id="signup-username" placeholder="Enter a username" required />
+        </div>
+        <div class="input-group">
+          <svg class="icon-left" viewBox="0 0 24 24">
+             <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+             <polyline points="22,6 12,13 2,6"></polyline>
+          </svg>
+          <input type="email" id="signup-email" placeholder="Enter an email address" required />
+        </div>
+        <div class="input-group">
+          <svg class="icon-left" viewBox="0 0 24 24">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <input type="password" id="signup-password" placeholder="Enter a password" required />
+          <svg class="icon-right toggle-password" viewBox="0 0 24 24">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </div>
+
+        <!-- Password requirements checklist: hidden until the user starts typing -->
+        <div class="pwd-requirements" id="pwd-requirements">
+          <ul>
+            <li id="req-length"><span class="req-icon"></span>At least 8 characters</li>
+            <li id="req-upper"><span class="req-icon"></span>One uppercase letter</li>
+            <li id="req-lower"><span class="req-icon"></span>One lowercase letter</li>
+            <li id="req-special"><span class="req-icon"></span>One special character</li>
+          </ul>
+        </div>
+
+        <div class="input-group">
+          <svg class="icon-left" viewBox="0 0 24 24">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <input type="password" id="signup-confirm" placeholder="Confirm password" required />
+          <svg class="icon-right toggle-password" viewBox="0 0 24 24">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </div>
+        <button type="button" class="btn-login" id="create-account-btn" style="margin-top: 8px;" disabled>
+          CREATE ACCOUNT &nbsp;<span>&rarr;</span>
+        </button>
+        <div id="signup-error" class="auth-error">Error message here</div>
+      </form>
+
+      <div class="divider">
+        <span>OR SIGN UP WITH</span>
+      </div>
+
+      <div class="social-login">
+        <!-- Only Google as requested -->
+        <button type="button" class="btn-social btn-google-login" aria-label="Sign up with Google">
+          <svg viewBox="0 0 24 24" style="stroke: none;">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="white" />
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="white" />
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="white" />
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="white" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="login-footer">
+        Already have an account? <a href="#" id="link-to-login">Log in</a>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyChnz9uISeCTBZP_q2n7v5LVR5WjimL9TQ",
+      authDomain: "linknest-b5968.firebaseapp.com",
+      projectId: "linknest-b5968",
+      storageBucket: "linknest-b5968.firebasestorage.app",
+      messagingSenderId: "265737236461",
+      appId: "1:265737236461:web:1b8417e7e7b7304782c1e4",
+      measurementId: "G-ZJ0H60GTBY"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    // UI Elements
+    const loginModal = document.getElementById('login-modal');
+    const signupModal = document.getElementById('signup-modal');
+    const openBtns = document.querySelectorAll('.btn-signin, .btn-primary');
+    const closeBtns = document.querySelectorAll('.modal-close');
+
+    const navBtnSignIn = document.getElementById('nav-btn-signin');
+    const heroBtnSignIn = document.getElementById('hero-btn-signin');
+
+    // Display user profile once logged in
+    auth.onAuthStateChanged(user => {
+      if (user) {
+        window.location.href = 'dashboard.html';
+      } else {
+        navBtnSignIn.innerText = 'Sign In';
+        navBtnSignIn.onclick = (e) => {
+          e.preventDefault();
+          loginModal.classList.add('active');
+        };
+        heroBtnSignIn.innerText = 'Enter Your Universe \u2192';
+        heroBtnSignIn.onclick = (e) => {
+          e.preventDefault();
+          loginModal.classList.add('active');
+        };
+      }
+    });
+
+    // Opening and closing Modals
+    openBtns.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        if (!auth.currentUser) {
+          e.preventDefault();
+          loginModal.classList.add('active');
+        }
+      });
+    });
+
+    closeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        loginModal.classList.remove('active');
+        signupModal.classList.remove('active');
+      });
+    });
+
+    [loginModal, signupModal].forEach(modal => {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          modal.classList.remove('active');
+        }
+      });
+    });
+
+    // Toggle between login and signup modals
+    document.getElementById('link-to-signup').addEventListener('click', (e) => {
+      e.preventDefault();
+      loginModal.classList.remove('active');
+      signupModal.classList.add('active');
+    });
+
+    document.getElementById('link-to-login').addEventListener('click', (e) => {
+      e.preventDefault();
+      signupModal.classList.remove('active');
+      loginModal.classList.add('active');
+    });
+
+    // Toggle password visibility
+    const togglePasswords = document.querySelectorAll('.toggle-password');
+    togglePasswords.forEach(toggle => {
+      toggle.addEventListener('click', () => {
+        const input = toggle.previousElementSibling;
+        if (input.type === 'password') {
+          input.type = 'text';
+          toggle.style.stroke = 'rgba(255, 110, 180, 0.8)';
+        } else {
+          input.type = 'password';
+          toggle.style.stroke = '';
+        }
+      });
+    });
+
+    // Password requirements validation (signup only)
+    const pwdInput = document.getElementById('signup-password');
+    const confirmInput = document.getElementById('signup-confirm');
+    const pwdRequirements = document.getElementById('pwd-requirements');
+    const createBtn = document.getElementById('create-account-btn');
+
+    const reqLength = document.getElementById('req-length');
+    const reqUpper = document.getElementById('req-upper');
+    const reqLower = document.getElementById('req-lower');
+    const reqSpecial = document.getElementById('req-special');
+
+    function checkPasswordRules() {
+      const val = pwdInput.value;
+
+      // Show checklist only once the user starts typing
+      if (val.length > 0) {
+        pwdRequirements.classList.add('visible');
+      } else {
+        pwdRequirements.classList.remove('visible');
+      }
+
+      const hasLength = val.length >= 8;
+      const hasUpper = /[A-Z]/.test(val);
+      const hasLower = /[a-z]/.test(val);
+      const hasSpecial = /[!@#$%^&*(),.?":{}|<>_\-+=\[\]\\/~`;']/.test(val);
+
+      reqLength.classList.toggle('met', hasLength);
+      reqUpper.classList.toggle('met', hasUpper);
+      reqLower.classList.toggle('met', hasLower);
+      reqSpecial.classList.toggle('met', hasSpecial);
+
+      const allMet = hasLength && hasUpper && hasLower && hasSpecial;
+      const passwordsMatch = val.length > 0 && val === confirmInput.value;
+
+      createBtn.disabled = !(allMet && passwordsMatch);
+    }
+
+    pwdInput.addEventListener('input', checkPasswordRules);
+    confirmInput.addEventListener('input', checkPasswordRules);
+
+    // ==========================================
+    // FIREBASE AUTHENTICATION LOGIC
+    // ==========================================
+
+    const signupError = document.getElementById('signup-error');
+    const loginError = document.getElementById('login-error');
+
+    // Create Account
+    createBtn.addEventListener('click', async () => {
+      const email = document.getElementById('signup-email').value;
+      const password = pwdInput.value;
+      const username = document.getElementById('signup-username').value;
+
+      if (!username || !email) {
+        signupError.innerText = "Please fill in all fields.";
+        signupError.style.display = 'block';
+        return;
+      }
+      
+      createBtn.innerText = "Creating...";
+      createBtn.disabled = true;
+      signupError.style.display = 'none';
+
+      try {
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        const user = userCredential.user;
+        
+        // Save the username to Firestore
+        await setDoc(doc(db, "users", user.uid), {
+          username: username,
+          email: email,
+          createdAt: new Date()
+        });
+
+        signupModal.classList.remove('active');
+        createBtn.innerHTML = "CREATE ACCOUNT &nbsp;<span>&rarr;</span>";
+      } catch (error) {
+        signupError.innerText = error.message;
+        signupError.style.display = 'block';
+        createBtn.innerHTML = "CREATE ACCOUNT &nbsp;<span>&rarr;</span>";
+        createBtn.disabled = false;
+      }
+    });
+
+    // Log In
+    const loginBtnSubmit = document.getElementById('btn-login-submit');
+    loginBtnSubmit.addEventListener('click', async () => {
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+
+      if (!email || !password) {
+        loginError.innerText = "Please enter both email and password.";
+        loginError.style.display = 'block';
+        return;
+      }
+
+      loginBtnSubmit.innerText = "Logging in...";
+      loginError.style.display = 'none';
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        loginModal.classList.remove('active');
+        loginBtnSubmit.innerHTML = "LOG IN &nbsp;<span>&rarr;</span>";
+      } catch (error) {
+        loginError.innerText = "Invalid email or password.";
+        loginError.style.display = 'block';
+        loginBtnSubmit.innerHTML = "LOG IN &nbsp;<span>&rarr;</span>";
+      }
+    });
+
+    // Google Login
+    const googleBtns = document.querySelectorAll('.btn-google-login');
+    googleBtns.forEach(btn => {
+      btn.addEventListener('click', async () => {
+        try {
+          const result = await signInWithPopup(auth, provider);
+          const user = result.user;
+          // Optionally save user to Firestore if it's their first time
+          await setDoc(doc(db, "users", user.uid), {
+            email: user.email,
+            displayName: user.displayName,
+            lastLogin: new Date()
+          }, { merge: true });
+
+          loginModal.classList.remove('active');
+          signupModal.classList.remove('active');
+        } catch (error) {
+          console.error("Google sign in error", error);
+          alert("Google Sign-In Error: " + error.message);
+        }
+      });
+    });
+
+  </script>
+</body>
+
+</html>

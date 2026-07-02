@@ -1,0 +1,3123 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>LinkNest - Dashboard</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Beau+Rivage&family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@300;400;500;600&family=Montserrat:wght@500;600&display=swap"
+    rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+  <style>
+    :root {
+      --bg-color: #000;
+      --text-main: #FFF6F4;
+      --text-muted: rgba(255, 255, 255, 0.65);
+      --accent-grad-1: #f4a8c4;
+      --accent-grad-2: #c37a9a;
+      --accent-grad-3: #6a1b9a;
+      --cta-grad-1: #d38ba6;
+      --cta-grad-2: #a15579;
+      --success: #7be0a8;
+      --error: #ff4a7d;
+
+      --glass-bg: rgba(255, 255, 255, 0.035);
+      --glass-border: rgba(255, 255, 255, 0.12);
+
+      --cat-1: #a1c9f1;
+      /* Study */
+      --cat-2: #ffb7b2;
+      /* Design */
+      --cat-3: #c8bfe7;
+      /* Dev */
+      --cat-4: #ffd1a9;
+      /* Productivity */
+      --cat-5: #99e2d0;
+      /* Travel */
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #bg-video {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -1;
+    }
+
+    /* Typography */
+    h1,
+    h2,
+    h3,
+    .serif {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 500;
+      margin: 0;
+    }
+
+    .display-font {
+      font-family: 'Beau Rivage', cursive;
+    }
+
+    .label {
+      font-family: 'Montserrat', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    /* Glass Panels */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(8px) saturate(110%);
+      -webkit-backdrop-filter: blur(8px) saturate(110%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Nested glass panels should not multiply the blur, just inherit and remain clean */
+    .glass .glass {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      background: rgba(255, 255, 255, 0.015);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Navbar */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 5%;
+      position: relative;
+      z-index: 10;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ring-icon {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 0 10px rgba(195, 122, 154, 0.7));
+    }
+
+    .ring-icon svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .wordmark {
+      text-transform: uppercase;
+      letter-spacing: 0.6em;
+      font-size: 24px;
+      font-weight: 500;
+      font-family: 'Cormorant Garamond', serif;
+      margin-left: 4px;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      padding: 8px;
+      cursor: pointer;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .profile-badge {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--glass-border);
+      padding: 6px 12px 6px 6px;
+      border-radius: 999px;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-grad-1), var(--accent-grad-3));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    /* Main Layout */
+    .dashboard-wrapper {
+      padding: 0 2vw 3vh 2vw;
+      flex: 1;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-sizing: border-box;
+      min-height: 0;
+    }
+
+    .main-panel {
+      width: 100%;
+      max-width: 1600px;
+      height: 100%;
+      border-radius: 32px;
+      display: grid;
+      grid-template-columns: 240px 1fr 320px;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      padding: 20px 16px;
+      border-right: 1px solid var(--glass-border);
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .nav-menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 500;
+      transition: 0.2s;
+      background: transparent;
+      border-left: 3px solid transparent;
+    }
+
+    .nav-item:hover {
+      color: var(--text-main);
+    }
+
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(244, 168, 196, 0.12), rgba(244, 168, 196, 0.03));
+      color: var(--text-main);
+      font-weight: 600;
+      border-left: 3px solid var(--accent-grad-1);
+      border-radius: 4px 24px 24px 4px;
+    }
+
+    .nav-item svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.2s;
+    }
+
+    .nav-item.active svg {
+      stroke: var(--accent-grad-1);
+    }
+
+    .cat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .cat-header .label {
+      font-size: 11px;
+      letter-spacing: 1px;
+    }
+
+    .cat-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .cat-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 500;
+      position: relative;
+      padding: 6px 2px;
+      margin: 0;
+    }
+
+    .cat-item:hover {
+      color: var(--text-main);
+      background: transparent;
+    }
+
+    .btn-new-category {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      color: var(--accent-grad-1);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-top: 8px;
+    }
+
+    .btn-new-category:hover {
+      background: rgba(255, 255, 255, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-new-category svg {
+      stroke: currentColor;
+      width: 12px;
+      height: 12px;
+    }
+
+    .cat-item .btn-delete-cat {
+      display: none;
+      margin-left: auto;
+    }
+
+    .cat-item:hover .btn-delete-cat {
+      display: flex !important;
+    }
+
+    .cat-item:hover .cat-count {
+      display: none !important;
+    }
+
+    .cat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .cat-count {
+      margin-left: auto;
+      font-size: 15px;
+      font-weight: 500;
+      opacity: 0.6;
+    }
+
+    .btn-edit-cat-header {
+      display: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      transition: all 0.2s;
+    }
+    .btn-edit-cat-header:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.24);
+      color: #fff;
+    }
+
+    /* Center Content */
+    .center-col {
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      overflow-y: auto;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      padding: 10px 20px;
+      width: 340px;
+    }
+
+    .search-bar input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: white;
+      width: 100%;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+    }
+
+    .search-bar input::placeholder {
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    .shortcut {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.1);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .welcome-text h1 {
+      font-size: 36px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    .welcome-text p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    .btn-grad {
+      background: linear-gradient(to right, var(--cta-grad-1), var(--cta-grad-2));
+      border: none;
+      border-radius: 999px;
+      padding: 12px 24px;
+      color: white;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 20px rgba(161, 85, 121, 0.3);
+      transition: 0.3s;
+    }
+
+    .btn-grad:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(161, 85, 121, 0.5);
+    }
+
+    /* Stat Cards */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .stat-card {
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.95);
+    }
+
+    .stat-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .stat-icon svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      filter: drop-shadow(0 0 4px currentColor);
+      opacity: 0.9;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1.2;
+      margin: 2px 0;
+    }
+
+    .stat-sub {
+      font-family: 'Montserrat', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 500;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .link-map-container {
+      flex: 1;
+      border-radius: 20px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .map-header {
+      position: absolute;
+      top: 24px;
+      left: 24px;
+      z-index: 2;
+    }
+
+    .map-header h2 {
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+
+    .map-header p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .map-controls {
+      position: absolute;
+      bottom: 24px;
+      left: 24px;
+      z-index: 2;
+      display: flex;
+      gap: 8px;
+    }
+
+    .map-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(10px);
+    }
+
+    .svg-canvas {
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    .node-center .hub-core {
+      fill: #fff;
+      filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.8));
+    }
+
+    .node-center .hub-glow {
+      pointer-events: none;
+    }
+
+    .node-category .cat-ring-main {
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .node-category:hover .cat-ring-main {
+      filter: brightness(1.2);
+    }
+
+    .node-link .link-dot {
+      transition: 0.2s;
+      cursor: pointer;
+    }
+
+    .node-link:hover .link-dot {
+      filter: brightness(1.3);
+    }
+
+    .edge {
+      stroke: rgba(255, 255, 255, 0.15);
+      fill: none;
+      stroke-width: 1.5;
+    }
+
+    .node-label {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      fill: var(--text-main);
+      text-anchor: middle;
+      pointer-events: none;
+      text-shadow: 0 0 4px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Tooltip */
+    .tooltip {
+      position: absolute;
+      background: rgba(25, 18, 30, 0.85);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: white;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s;
+      transform: translate(-50%, -100%);
+      margin-top: -10px;
+      z-index: 100;
+    }
+
+    /* Right Sidebar */
+    .right-sidebar {
+      padding: 32px 24px;
+      border-left: 1px solid var(--glass-border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .right-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .right-header h3 {
+      font-size: 16px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+    }
+
+    .right-header a {
+      color: var(--text-muted);
+      font-size: 12px;
+      text-decoration: none;
+    }
+
+    .right-header a:hover {
+      color: white;
+    }
+
+    .recent-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* -- Recent List Item (Compact right sidebar widget) -- */
+    .recent-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+
+    .recent-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .fav-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .fav-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .link-details {
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .link-title {
+      font-size: 14px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+
+    .link-domain {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .link-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .tag {
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .time {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    /* -- Grid/List Card (Premium main board — matches reference design) -- */
+    .links-grid {
+      display: flex !important;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .grid-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 8px 16px;
+      border-radius: 16px;
+      transition: 0.2s;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .grid-card:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .grid-card .fav-icon {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 8px;
+      box-sizing: border-box;
+    }
+
+    .grid-card .fav-icon img {
+      object-fit: contain;
+    }
+
+    .grid-card .link-details {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .grid-card .link-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .grid-card .link-title a {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .grid-card .link-domain {
+      font-size: 13px;
+      margin-top: 0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .grid-card .link-meta {
+      flex-direction: row;
+      align-items: center;
+      gap: 20px;
+      flex-shrink: 0;
+    }
+
+    .grid-card .action-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .grid-card .action-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .grid-card .action-btn svg {
+      width: 13px !important;
+      height: 13px !important;
+    }
+
+    .grid-card .tag {
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      text-transform: uppercase;
+    }
+
+    .grid-card .time {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.45);
+      white-space: nowrap;
+    }
+
+    .action-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .action-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
+    /* Pulse animation */
+    @keyframes pulse {
+      0% {
+        filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
+        transform: scale(1);
+        opacity: 0.8;
+      }
+
+      50% {
+        filter: drop-shadow(0 0 25px rgba(244, 168, 196, 0.9));
+        transform: scale(1.05);
+        opacity: 1;
+      }
+
+      100% {
+        filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
+        transform: scale(1);
+        opacity: 0.8;
+      }
+    }
+
+    .pulsing-hub circle {
+      animation: pulse 3s infinite ease-in-out;
+    }
+
+    @keyframes catPulse {
+
+      0%,
+      100% {
+        filter: brightness(1);
+      }
+
+      50% {
+        filter: brightness(1.25);
+      }
+    }
+
+    .node-category .cat-ring-main {
+      animation: catPulse 3.5s infinite ease-in-out;
+    }
+
+    @keyframes floatCat {
+      0%, 100% { transform: translate(0px, 0px); }
+      50% { transform: translate(3px, -3px); }
+    }
+    @keyframes floatLink {
+      0%, 100% { transform: translate(0px, 0px); }
+      50% { transform: translate(2px, -2px); }
+    }
+    .node-category > .float-wrap {
+      animation: floatCat 4s ease-in-out infinite;
+    }
+    .node-link > .float-wrap {
+      animation: floatLink 3.5s ease-in-out infinite;
+    }
+
+    /* Popovers */
+    .popover {
+      position: absolute;
+      top: 60px;
+      right: 5%;
+      width: 280px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-10px);
+      transition: all 0.2s ease;
+      z-index: 100;
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .popover.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .popover-item {
+      padding: 12px 16px;
+      border-radius: 8px;
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .popover-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .popover-item.danger {
+      color: var(--error);
+    }
+
+    /* Modals */
+    .modal-wrapper {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      background: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    .modal-wrapper.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .login-glass-panel {
+      position: relative;
+      padding: 48px 40px;
+      border-radius: 24px;
+      width: 100%;
+      max-width: 420px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      background: rgba(20, 14, 26, 0.2);
+      backdrop-filter: blur(10px) saturate(110%);
+      -webkit-backdrop-filter: blur(10px) saturate(110%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      margin: 0 auto;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: none;
+      border: none;
+      padding: 8px;
+      cursor: pointer;
+      color: rgba(255, 255, 255, 0.5);
+      transition: 0.2s;
+    }
+
+    .modal-close:hover {
+      color: white;
+      transform: rotate(90deg);
+    }
+
+    .login-header h2 {
+      font-size: 32px;
+      margin-bottom: 8px;
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    .login-header p {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 14px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .input-group label {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.7);
+      letter-spacing: 1px;
+    }
+
+    .input-field-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .input-field-wrapper svg.icon-left {
+      position: absolute;
+      left: 16px;
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.5);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      width: 18px;
+      height: 18px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .input-field-wrapper:has(textarea) svg.icon-left {
+      top: 16px;
+      transform: none;
+    }
+
+    .login-input,
+    .login-select {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 14px 16px 14px 44px;
+      color: white;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      outline: none;
+      transition: 0.2s;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .login-select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      cursor: pointer;
+      padding-right: 40px;
+    }
+
+    .login-input:focus,
+    .login-select:focus {
+      background: rgba(0, 0, 0, 0.3);
+      border-color: var(--accent-grad-1);
+      box-shadow: 0 0 0 4px rgba(244, 168, 196, 0.1);
+    }
+
+    .login-select option {
+      background: #1a1a1a;
+      color: white;
+    }
+
+    .input-field-wrapper svg.icon-right {
+      position: absolute;
+      right: 16px;
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.5);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      width: 18px;
+      height: 18px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .btn-login {
+      background: linear-gradient(135deg, var(--accent-grad-1), var(--accent-grad-3));
+      border: none;
+      border-radius: 12px;
+      padding: 16px;
+      width: 100%;
+      color: white;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: 0.3s;
+      margin-top: 8px;
+    }
+
+    .btn-login:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(195, 122, 154, 0.4);
+      filter: brightness(1.1);
+    }
+
+    .icon-picker {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+    }
+
+    .icon-btn-choice {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: 0.2s;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .icon-btn-choice svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .icon-btn-choice:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+    }
+
+    .icon-btn-choice.selected {
+      border-color: var(--accent-grad-1);
+      background: rgba(244, 168, 196, 0.15);
+      color: var(--accent-grad-1);
+      box-shadow: 0 0 0 2px rgba(244, 168, 196, 0.3);
+    }
+
+    .color-picker {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 10px;
+    }
+
+    .color-swatch {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: 0.2s;
+      position: relative;
+    }
+
+    .color-swatch.selected {
+      border-color: white;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.15);
+      transform: scale(1.1);
+    }
+
+    .node-side-panel {
+      position: absolute;
+      top: 24px;
+      right: -340px;
+      width: 300px;
+      max-height: calc(100% - 48px);
+      overflow-y: auto;
+      padding: 24px 20px;
+      border-radius: 16px;
+      background: rgba(15, 10, 18, 0.85);
+      backdrop-filter: blur(14px) saturate(120%);
+      -webkit-backdrop-filter: blur(14px) saturate(120%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+      transition: right 0.3s ease;
+      z-index: 20;
+    }
+
+    .node-side-panel.active {
+      right: 24px;
+    }
+
+    .panel-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+
+    .panel-domain {
+      color: var(--text-muted);
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    .panel-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 13px;
+    }
+
+    .panel-row span:first-child {
+      color: var(--text-muted);
+    }
+
+    .panel-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .panel-actions .action-btn {
+      flex: 1;
+      width: auto;
+      height: 40px;
+    }
+
+    /* Category node visuals to match reference image */
+    .node-category circle.cat-ring {
+      fill: none;
+      stroke-width: 2.5;
+    }
+
+    .node-category circle.cat-fill {
+      fill: rgba(10, 8, 14, 0.9);
+    }
+
+    .node-category .cat-count-badge text {
+      fill: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .map-legend {
+      position: absolute;
+      bottom: 24px;
+      right: 24px;
+      z-index: 2;
+      background: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .map-legend .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .map-legend .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    @keyframes dashflow {
+      to {
+        stroke-dashoffset: -12;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Video Background -->
+  <video id="bg-video" autoplay loop muted playsinline poster="purple-desert/purple-desert.jpg">
+    <source src="purple-desert/purple-desert.mp4" type="video/mp4">
+  </video>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-left">
+      <div class="ring-icon">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f4a8c4" />
+              <stop offset="50%" stop-color="#c37a9a" />
+              <stop offset="100%" stop-color="#6a1b9a" />
+            </linearGradient>
+          </defs>
+          <circle cx="16" cy="16" r="13.5" stroke="url(#ringGrad)" stroke-width="3" />
+        </svg>
+      </div>
+      <div class="wordmark">LinkNest</div>
+    </div>
+    <div class="nav-right">
+      <button class="icon-btn" id="btn-bell">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+      </button>
+      <div class="profile-badge" id="btn-profile">
+        <div class="avatar" id="user-avatar">M</div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Dashboard -->
+  <div class="dashboard-wrapper">
+    <div class="glass main-panel">
+
+      <!-- Left Sidebar -->
+      <aside class="sidebar">
+        <ul class="nav-menu" id="main-nav">
+          <a href="#" class="nav-item active" data-target="view-home">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            </svg>
+            Home
+          </a>
+          <a href="#" class="nav-item" data-target="view-all-links">
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="14" y="14" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+            All Links
+          </a>
+          <a href="#" class="nav-item" data-target="view-favorites">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+              </path>
+            </svg>
+            Favorites
+          </a>
+          <a href="#" class="nav-item" data-target="view-recent">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            Recent
+          </a>
+          <a href="#" class="nav-item" data-target="view-trash">
+            <svg viewBox="0 0 24 24">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+            Trash
+          </a>
+        </ul>
+
+        <!-- Divider -->
+        <div style="border-top: 1px solid var(--glass-border); margin: 12px 0; width: 100%;"></div>
+
+        <!-- Categories Header + List -->
+        <div style="width: 100%;">
+          <div class="cat-header">
+            <span class="label" style="color: var(--text-muted);">CATEGORIES</span>
+            <button class="icon-btn" id="btn-add-category" style="padding:4px">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </button>
+          </div>
+          <ul class="cat-list" id="sidebar-categories"></ul>
+        </div>
+
+        <!-- Bottom "+ New Category" pill button -->
+        <button class="btn-new-category" id="btn-sidebar-add-category">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>New Category</span>
+        </button>
+      </aside>
+
+      <!-- Center Area -->
+      <main class="center-col">
+        <!-- Header -->
+        <div class="header-top">
+          <div class="search-bar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" placeholder="Search your links..." />
+            <span class="shortcut">⌘K</span>
+          </div>
+          <button class="btn-grad" id="btn-add-link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            Add New Link
+          </button>
+        </div>
+
+        <div id="view-home" class="view">
+          <div class="welcome-text" style="margin-bottom: 14px">
+            <h1 id="welcome-name">Welcome back ✨</h1>
+            <p>Here's your universe of ideas.</p>
+          </div>
+
+          <!-- Stat Cards -->
+          <div class="stats-row" style="margin-bottom: 32px">
+            <div class="stat-card glass">
+              <div class="stat-icon"
+                style="background: rgba(255,183,178,0.15); color: #ffb7b2; box-shadow: 0 0 12px rgba(255,183,178,0.3);">
+                <svg viewBox="0 0 24 24">
+                  <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                  <polyline points="2 12 12 17 22 12"></polyline>
+                  <polyline points="2 17 12 22 22 17"></polyline>
+                </svg>
+              </div>
+              <div style="display: flex; flex-direction: column; align-items: flex-start; width: 100%;">
+                <div class="label" style="color: var(--text-muted)">TOTAL LINKS</div>
+                <div class="stat-value" id="stat-total">0</div>
+                <div class="stat-sub">All time</div>
+              </div>
+            </div>
+            <div class="stat-card glass">
+              <div class="stat-icon"
+                style="background: rgba(161,201,241,0.15); color: #a1c9f1; box-shadow: 0 0 12px rgba(161,201,241,0.3);">
+                <svg viewBox="0 0 24 24">
+                  <rect x="3" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="14" width="7" height="7"></rect>
+                  <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+              </div>
+              <div style="display: flex; flex-direction: column; align-items: flex-start; width: 100%;">
+                <div class="label" style="color: var(--text-muted)">CATEGORIES</div>
+                <div class="stat-value" id="stat-cats">0</div>
+                <div class="stat-sub">Organized</div>
+              </div>
+            </div>
+            <div class="stat-card glass">
+              <div class="stat-icon"
+                style="background: rgba(200,191,231,0.15); color: #c8bfe7; box-shadow: 0 0 12px rgba(200,191,231,0.3);">
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+                  </path>
+                </svg>
+              </div>
+              <div style="display: flex; flex-direction: column; align-items: flex-start; width: 100%;">
+                <div class="label" style="color: var(--text-muted)">FAVORITES</div>
+                <div class="stat-value" id="stat-favs">0</div>
+                <div class="stat-sub">Your favorites</div>
+              </div>
+            </div>
+            <div class="stat-card glass">
+              <div class="stat-icon"
+                style="background: rgba(153,226,208,0.15); color: #99e2d0; box-shadow: 0 0 12px rgba(153,226,208,0.3);">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="18" cy="5" r="3"></circle>
+                  <circle cx="6" cy="12" r="3"></circle>
+                  <circle cx="18" cy="19" r="3"></circle>
+                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                </svg>
+              </div>
+              <div style="display: flex; flex-direction: column; align-items: flex-start; width: 100%;">
+                <div class="label" style="color: var(--text-muted)">CONNECTIONS</div>
+                <div class="stat-value" id="stat-connections">0</div>
+                <div class="stat-sub">Across your universe</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Link Map -->
+          <div class="link-map-container glass">
+            <div class="map-header">
+              <h2 class="serif">Your Link Map</h2>
+              <p>Explore how your ideas connect.</p>
+            </div>
+            <div class="map-controls">
+              <button class="map-btn">-</button>
+              <button class="map-btn">+</button>
+              <button class="map-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2">
+                  <path
+                    d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3">
+                  </path>
+                </svg></button>
+            </div>
+            <div class="map-legend" id="map-legend"></div>
+
+            <svg class="svg-canvas" viewBox="0 0 800 400" id="network-map">
+              <defs>
+                <radialGradient id="glowHub" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#fff" />
+                  <stop offset="30%" stop-color="#f4a8c4" />
+                  <stop offset="100%" stop-color="rgba(106, 27, 154, 0)" />
+                </radialGradient>
+                <filter id="starGlow">
+                  <feGaussianBlur stdDeviation="8" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+                <filter id="orbGlow">
+                  <feGaussianBlur stdDeviation="6" />
+                </filter>
+              </defs>
+
+              <!-- Background Stars -->
+              <g id="stars">
+                <circle cx="100" cy="50" r="0.8" fill="rgba(255,255,255,0.3)" />
+                <circle cx="700" cy="80" r="0.5" fill="rgba(255,255,255,0.3)" />
+                <circle cx="500" cy="30" r="1" fill="rgba(255,255,255,0.3)" />
+                <circle cx="50" cy="300" r="0.6" fill="rgba(255,255,255,0.3)" />
+                <circle cx="300" cy="350" r="0.9" fill="rgba(255,255,255,0.3)" />
+                <circle cx="750" cy="250" r="0.7" fill="rgba(255,255,255,0.3)" />
+                <circle cx="650" cy="350" r="0.5" fill="rgba(255,255,255,0.3)" />
+                <circle cx="200" cy="150" r="0.6" fill="rgba(255,255,255,0.3)" />
+                <circle cx="150" cy="20" r="1" fill="rgba(255,255,255,0.3)" />
+                <circle cx="600" cy="180" r="0.8" fill="rgba(255,255,255,0.3)" />
+                <circle cx="350" cy="80" r="0.5" fill="rgba(255,255,255,0.3)" />
+                <circle cx="450" cy="320" r="1" fill="rgba(255,255,255,0.3)" />
+                <circle cx="250" cy="280" r="0.7" fill="rgba(255,255,255,0.3)" />
+                <circle cx="80" cy="180" r="0.6" fill="rgba(255,255,255,0.3)" />
+                <circle cx="720" cy="120" r="0.8" fill="rgba(255,255,255,0.3)" />
+              </g>
+
+              <g id="edges"></g>
+
+              <g id="nodes">
+
+
+                <!-- Categories dynamically rendered by JS -->
+                <g id="dynamic-category-nodes"></g>
+
+                <!-- Dynamic Link Nodes (Rendered by JS) -->
+                <g id="dynamic-link-nodes"></g>
+              </g>
+            </svg>
+            <div class="tooltip" id="map-tooltip">Tooltip</div>
+            <div id="map-empty-overlay"
+              style="display:none; position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.1); backdrop-filter:blur(4px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; pointer-events:auto; z-index:5;">
+              <div style="font-family:'Cormorant Garamond',serif; font-size:24px; font-weight:500;">Your universe is
+                empty</div>
+              <p style="color:var(--text-muted); font-size:13px; margin:0; text-align:center;">Create your first
+                category or link to start building your network.</p>
+            </div>
+          </div>
+        </div><!-- End view-home -->
+
+        <!-- All Links View -->
+        <div id="view-all-links" class="view" style="display: none;">
+          <h2 class="serif" style="font-size: 28px; margin-bottom: 24px; display: flex; align-items: center; gap: 8px;">
+            All Links <span id="category-filter-label"></span>
+            <button id="btn-edit-current-category" class="btn-edit-cat-header" title="Edit Category">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+              </svg>
+            </button>
+          </h2>
+          <div class="links-grid" id="grid-all-links">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Favorites View -->
+        <div id="view-favorites" class="view" style="display: none;">
+          <h2 class="serif" style="font-size: 28px; margin-bottom: 24px;">Favorites</h2>
+          <div class="links-grid" id="grid-favorites">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Recent Links View -->
+        <div id="view-recent" class="view" style="display: none;">
+          <h2 class="serif" style="font-size: 28px; margin-bottom: 24px;">Recent Links</h2>
+          <div class="links-grid" id="grid-recent-links">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Trash View -->
+        <div id="view-trash" class="view" style="display: none;">
+          <h2 class="serif" style="font-size: 28px; margin-bottom: 24px;">Trash</h2>
+          <div class="links-grid" id="grid-trash">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+      </main>
+
+      <!-- Right Sidebar (Recent Links) -->
+      <aside class="right-sidebar">
+        <div class="right-header">
+          <h3>Recent Links</h3>
+          <a href="#">View all &rarr;</a>
+        </div>
+        <div class="recent-list">
+          <p style="color: var(--text-muted); font-size: 13px; text-align: center; margin-top: 40px;">No links added
+            yet. Create one to see it here!</p>
+        </div>
+      </aside>
+    </div> <!-- .main-panel -->
+  </div> <!-- .dashboard-wrapper -->
+
+  <!-- Popovers -->
+  <div id="popover-notifications" class="popover glass">
+    <div
+      style="font-family:'Montserrat',sans-serif; font-size:11px; font-weight:600; padding:4px 8px; color:var(--text-muted)">
+      NOTIFICATIONS</div>
+    <div class="popover-item">
+      <div style="width:8px;height:8px;border-radius:50%;background:var(--accent-grad-1)"></div>
+      Welcome to LinkNest! ✨
+    </div>
+    <div class="popover-item">
+      <div style="width:8px;height:8px;border-radius:50%;background:var(--cat-3)"></div>
+      Pro tip: Try grouping by category.
+    </div>
+  </div>
+
+  <div id="popover-profile" class="popover glass">
+    <a href="#" class="popover-item">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+        <circle cx="12" cy="7" r="4"></circle>
+      </svg>
+      Profile
+    </a>
+    <a href="#" class="popover-item">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path
+          d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+        </path>
+      </svg>
+      Settings
+    </a>
+    <a href="#" class="popover-item danger" id="btn-logout">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+        <polyline points="16 17 21 12 16 7"></polyline>
+        <line x1="21" y1="12" x2="9" y2="12"></line>
+      </svg>
+      Log out
+    </a>
+  </div>
+
+  <!-- Add Link Modal -->
+  <div class="modal-wrapper" id="add-link-modal">
+    <div class="login-glass-panel">
+      <button class="modal-close" id="btn-close-modal">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <div class="login-header">
+        <h2>Add New Link</h2>
+        <p>Save a new idea to your universe.</p>
+      </div>
+      <div class="input-group">
+        <label>URL</label>
+        <div class="input-field-wrapper">
+          <svg class="icon-left" viewBox="0 0 24 24">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+          <input type="text" id="new-link-url" class="login-input" placeholder="https://example.com" />
+        </div>
+      </div>
+      <div class="input-group">
+        <label>Title</label>
+        <div class="input-field-wrapper">
+          <svg class="icon-left" viewBox="0 0 24 24">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+          <input type="text" id="new-link-title" class="login-input" placeholder="Page Title" />
+        </div>
+      </div>
+      <div class="input-group">
+        <label>Category</label>
+        <div class="input-field-wrapper">
+          <svg class="icon-left" viewBox="0 0 24 24">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <select id="new-link-category" class="login-select">
+            <!-- Options dynamically populated by JS -->
+          </select>
+          <svg class="icon-right" viewBox="0 0 24 24">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </div>
+      </div>
+      <div class="input-group">
+        <label>Notes (optional)</label>
+        <div class="input-field-wrapper">
+          <svg class="icon-left" viewBox="0 0 24 24">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+            <path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+          </svg>
+          <textarea id="new-link-notes" class="login-input" rows="3" placeholder="Add a note about this link..."
+            style="resize:none; font-family:'Inter',sans-serif;"></textarea>
+        </div>
+      </div>
+      <button class="btn-login" id="btn-save-link">SAVE LINK</button>
+    </div>
+  </div>
+
+  <!-- Add Category Modal -->
+  <div class="modal-wrapper" id="add-category-modal">
+    <div class="login-glass-panel">
+      <button class="modal-close" id="btn-close-category-modal">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <div class="login-header">
+        <h2>Add New Category</h2>
+        <p>Create a category to organize your links and ideas.</p>
+      </div>
+
+      <div class="input-group">
+        <label>Choose an Icon</label>
+        <div class="icon-picker" id="icon-picker">
+          <!-- 8 icon buttons, generated below -->
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Choose a Color</label>
+        <div class="color-picker" id="color-picker">
+          <!-- 8 color swatches, generated below -->
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Category Name</label>
+        <input type="text" id="new-cat-name" class="login-input" style="padding-left:16px"
+          placeholder="Enter category name..." />
+      </div>
+
+      <div class="input-group">
+        <label>Description (optional)</label>
+        <textarea id="new-cat-desc" class="login-input" style="padding-left:16px; resize:none;" rows="3"
+          placeholder="Add a short description..."></textarea>
+      </div>
+
+      <div style="display:flex; gap:12px; margin-top:8px;">
+        <button class="btn-login" id="btn-cancel-category"
+          style="background:rgba(255,255,255,0.08); box-shadow:none; flex:1;">CANCEL</button>
+        <button class="btn-login" id="btn-create-category" style="flex:1;">CREATE CATEGORY</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Link Modal -->
+  <div class="modal-wrapper" id="edit-link-modal">
+    <div class="login-glass-panel">
+      <button class="modal-close" id="btn-close-edit-link-modal">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <div class="login-header">
+        <h2>Edit Link</h2>
+        <p>Modify your saved link details.</p>
+      </div>
+      <input type="hidden" id="edit-link-id" />
+      <div class="input-group">
+        <label>URL</label>
+        <div class="input-field-wrapper">
+          <svg class="icon-left" viewBox="0 0 24 24">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+          <input type="text" id="edit-link-url" class="login-input" placeholder="https://example.com" />
+        </div>
+      </div>
+      <div class="input-group">
+        <label>Title</label>
+        <div class="input-field-wrapper">
+          <svg class="icon-left" viewBox="0 0 24 24">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+          <input type="text" id="edit-link-title" class="login-input" placeholder="Page Title" />
+        </div>
+      </div>
+      <div class="input-group">
+        <label>Category</label>
+        <div class="input-field-wrapper">
+          <svg class="icon-left" viewBox="0 0 24 24">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <select id="edit-link-category" class="login-select">
+            <!-- Options dynamically populated by JS -->
+          </select>
+          <svg class="icon-right" viewBox="0 0 24 24">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </div>
+      </div>
+      <div class="input-group">
+        <label>Notes (optional)</label>
+        <div class="input-field-wrapper">
+          <svg class="icon-left" viewBox="0 0 24 24">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+            <path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+          </svg>
+          <textarea id="edit-link-notes" class="login-input" rows="3" placeholder="Add a note about this link..."
+            style="resize:none; font-family:'Inter',sans-serif;"></textarea>
+        </div>
+      </div>
+      <button class="btn-login" id="btn-save-edit-link">UPDATE LINK</button>
+    </div>
+  </div>
+
+  <!-- Edit Category Modal -->
+  <div class="modal-wrapper" id="edit-category-modal">
+    <div class="login-glass-panel">
+      <button class="modal-close" id="btn-close-edit-category-modal">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <div class="login-header">
+        <h2>Edit Category</h2>
+        <p>Modify your category settings.</p>
+      </div>
+      <input type="hidden" id="edit-cat-id" />
+      <div class="input-group">
+        <label>Choose an Icon</label>
+        <div class="icon-picker" id="edit-icon-picker">
+          <!-- icon buttons -->
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Choose a Color</label>
+        <div class="color-picker" id="edit-color-picker">
+          <!-- color swatches -->
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Category Name</label>
+        <input type="text" id="edit-cat-name" class="login-input" style="padding-left:16px"
+          placeholder="Enter category name..." />
+      </div>
+
+      <div class="input-group">
+        <label>Description (optional)</label>
+        <textarea id="edit-cat-desc" class="login-input" style="padding-left:16px; resize:none;" rows="3"
+          placeholder="Add a short description..."></textarea>
+      </div>
+
+      <div style="display:flex; gap:12px; margin-top:8px;">
+        <button class="btn-login" id="btn-cancel-edit-category"
+          style="background:rgba(255,255,255,0.08); box-shadow:none; flex:1;">CANCEL</button>
+        <button class="btn-login" id="btn-update-category" style="flex:1;">UPDATE CATEGORY</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Category Confirmation Modal -->
+  <div class="modal-wrapper" id="delete-category-modal">
+    <div class="login-glass-panel" style="max-width: 400px; gap: 20px;">
+      <button class="modal-close" id="btn-close-delete-modal">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <div class="login-header" style="text-align: center; gap: 8px;">
+        <h2 style="font-size: 24px;">Delete Category</h2>
+        <p style="margin-top: 12px; font-size: 14px; line-height: 1.5; color: var(--text-muted);">
+          Deleting this category will move every link inside it into Trash.
+        </p>
+      </div>
+      <div style="display:flex; gap:12px; margin-top:8px; width: 100%;">
+        <button class="btn-login" id="btn-cancel-delete-cat"
+          style="background:rgba(255,255,255,0.08); box-shadow:none; flex:1;">CANCEL</button>
+        <button class="btn-login" id="btn-confirm-delete-cat"
+          style="background:var(--error); flex:1; box-shadow: 0 10px 20px rgba(255, 74, 125, 0.2);">DELETE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Node Detail Side Panel -->
+  <div class="node-side-panel" id="node-side-panel">
+    <button class="modal-close" id="btn-close-panel" style="position:absolute; top:16px; right:16px;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+    <div id="panel-content"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, collection, addDoc, onSnapshot, query, orderBy, updateDoc, deleteDoc, serverTimestamp, getDocs, limit } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyChnz9uISeCTBZP_q2n7v5LVR5WjimL9TQ",
+      authDomain: "linknest-b5968.firebaseapp.com",
+      projectId: "linknest-b5968",
+      storageBucket: "linknest-b5968.firebasestorage.app",
+      messagingSenderId: "265737236461",
+      appId: "1:265737236461:web:1b8417e7e7b7304782c1e4",
+      measurementId: "G-ZJ0H60GTBY"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = initializeFirestore(app, {
+      localCache: persistentLocalCache({
+        tabManager: persistentMultipleTabManager()
+      })
+    });
+
+    let currentUser = null;
+    let allLinks = [];
+    let allCategories = [];
+    let unsubscribeLinks = null;
+    let unsubscribeCategories = null;
+    let categoryToDeleteId = null;
+    let categoryToDeleteName = null;
+
+    // Tooltip elements
+    const svgMap = document.getElementById('network-map');
+    const tooltip = document.getElementById('map-tooltip');
+
+    // View Switching
+    const views = document.querySelectorAll('.view');
+    const navItems = document.querySelectorAll('#main-nav .nav-item');
+    let currentCategoryFilter = null;
+
+    function showView(targetId) {
+      views.forEach(v => v.style.display = 'none');
+      const targetView = document.getElementById(targetId);
+      if (targetView) targetView.style.display = 'block';
+      if (targetId !== 'view-all-links') {
+        currentCategoryFilter = null;
+        document.querySelectorAll('#sidebar-categories .cat-item').forEach(c => c.classList.remove('active'));
+      }
+    }
+
+    navItems.forEach(item => {
+      item.addEventListener('click', (e) => {
+        e.preventDefault();
+        navItems.forEach(n => n.classList.remove('active'));
+        item.classList.add('active');
+        const target = item.getAttribute('data-target');
+        if (target === 'view-all-links') {
+          currentCategoryFilter = null;
+          document.querySelectorAll('#sidebar-categories .cat-item').forEach(c => c.classList.remove('active'));
+        }
+        showView(target);
+        if (target === 'view-all-links') renderGrids();
+      });
+    });
+
+    function timeAgo(timestamp) {
+      if (!timestamp?.seconds) return 'just now';
+      const seconds = Math.floor(Date.now() / 1000) - timestamp.seconds;
+      if (seconds < 60) return 'just now';
+      if (seconds < 3600) return Math.floor(seconds / 60) + 'm ago';
+      if (seconds < 86400) return Math.floor(seconds / 3600) + 'h ago';
+      return Math.floor(seconds / 86400) + 'd ago';
+    }
+
+    // Render Recent Item HTML (Compact right-sidebar widget)
+    function createRecentItemHTML(link) {
+      const favIcon = link.isFavorite ?
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="var(--accent-grad-1)" stroke="var(--accent-grad-1)" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>' :
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
+
+      const trashIcon = link.isDeleted ?
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>' :
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>';
+
+      const tagText = link.isDeleted ? 'Trashed' : link.cat;
+      const tagColor = link.isDeleted ? '#555' : link.color;
+      const faviconUrl = link.domain ? `https://www.google.com/s2/favicons?domain=${link.domain}&sz=64` : '';
+      const absoluteUrl = link.url.startsWith('http') ? link.url : 'https://' + link.url;
+
+      return `
+        <div class="recent-item glass" onclick="window.open('${absoluteUrl}', '_blank')">
+          <div class="fav-icon"><img src="${faviconUrl}" alt="favicon" style="width:100%; height:100%; object-fit:contain;" onerror="this.style.display='none'"></div>
+          <div class="link-details">
+            <div class="link-title"><a href="${absoluteUrl}" target="_blank" style="color:inherit; text-decoration:none; display:flex; align-items:center; gap:6px;">${link.title} <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.5;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></div>
+            <div class="link-domain">${link.domain}</div>
+          </div>
+          <div class="link-meta" style="display:flex; align-items:flex-end; gap:6px; flex-direction:column;">
+            <span class="tag" style="background: ${tagColor}; color:#fff; font-size:10px">${tagText}</span>
+            <div style="display:flex; gap:8px;">
+              <button class="btn-fav" data-id="${link.id}" title="${link.isFavorite ? 'Remove Favorite' : 'Add Favorite'}" style="background:none;border:none;color:var(--text-muted);cursor:pointer;padding:4px">${favIcon}</button>
+              <button class="btn-trash" data-id="${link.id}" title="${link.isDeleted ? 'Permanently Delete' : 'Move to Trash'}" style="background:none;border:none;color:var(--text-muted);cursor:pointer;padding:4px">${trashIcon}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Render Cards HTML (Premium List Card — matches the reference "Recent Links" panel design,
+    // now used for the main All Links / Favorites / Recent / Trash areas)
+    function createGridCardHTML(link) {
+      const favIcon = link.isFavorite ?
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="var(--accent-grad-1)" stroke="var(--accent-grad-1)" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>' :
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
+
+      const trashIcon = link.isDeleted ?
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>' :
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>';
+
+      const tagText = link.isDeleted ? 'Trashed' : link.cat;
+      const tagColor = link.isDeleted ? '#555555' : link.color;
+      const faviconUrl = link.domain ? `https://www.google.com/s2/favicons?domain=${link.domain}&sz=64` : '';
+      const absoluteUrl = link.url.startsWith('http') ? link.url : 'https://' + link.url;
+      const timeStr = timeAgo(link.createdAt);
+
+      return `
+        <div class="grid-card glass" onclick="window.open('${absoluteUrl}', '_blank')">
+          <div class="fav-icon"><img src="${faviconUrl}" alt="favicon" onerror="this.style.display='none'"></div>
+          <div class="link-details">
+            <div class="link-title">
+              <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:${tagColor}; flex-shrink:0;"></span>
+              <a href="${absoluteUrl}" target="_blank" style="color:inherit; text-decoration:none; display:flex; align-items:center; gap:6px;">
+                ${link.title}
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.4;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+              </a>
+            </div>
+            <div class="link-domain">${link.domain}</div>
+          </div>
+          <div class="link-meta">
+            <span class="tag" style="background: ${tagColor}22; border: 1px solid ${tagColor}66; color: ${tagColor}; box-shadow: none;">${tagText}</span>
+            <span class="time">${timeStr}</span>
+            <div class="action-group">
+              <button class="action-btn btn-fav" data-id="${link.id}" title="${link.isFavorite ? 'Remove Favorite' : 'Add Favorite'}">${favIcon}</button>
+              ${link.isDeleted ? `
+              <button
+                  class="action-btn btn-restore"
+                  data-id="${link.id}"
+                  title="Restore Link">
+              
+                  <svg width="18"
+                       height="18"
+                       viewBox="0 0 24 24"
+                       fill="none"
+                       stroke="currentColor"
+                       stroke-width="2"
+                       stroke-linecap="round"
+                       stroke-linejoin="round">
+              
+                      <path d="M3 12a9 9 0 1 0 3-6.7"/>
+                      <polyline points="3 3 3 9 9 9"/>
+              
+                  </svg>
+              
+              </button>
+              ` : ''}
+              ${!link.isDeleted ? `
+              <button class="action-btn btn-edit-link" data-id="${link.id}" title="Edit Link">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20h9"></path>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                </svg>
+              </button>
+              ` : ''}
+              <button class="action-btn btn-trash" data-id="${link.id}" title="${link.isDeleted ? 'Permanently Delete' : 'Move to Trash'}">${trashIcon}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGrids() {
+      const recentList = document.querySelector('.recent-list');
+      const gridAll = document.getElementById('grid-all-links');
+      const gridFavs = document.getElementById('grid-favorites');
+      const gridTrash = document.getElementById('grid-trash');
+      const gridRecent = document.getElementById('grid-recent-links');
+
+      const activeLinks = allLinks.filter(l => !l.isDeleted);
+      const favLinks = allLinks.filter(l => l.isFavorite && !l.isDeleted);
+      const trashLinks = allLinks.filter(l => l.isDeleted);
+
+      let filtered = currentCategoryFilter ? activeLinks.filter(l => l.cat === currentCategoryFilter) : activeLinks;
+      document.getElementById('category-filter-label').innerText = currentCategoryFilter ? ` — ${currentCategoryFilter}` : '';
+
+      const editCatBtn = document.getElementById('btn-edit-current-category');
+      if (editCatBtn) {
+        if (currentCategoryFilter) {
+          editCatBtn.style.display = 'inline-flex';
+        } else {
+          editCatBtn.style.display = 'none';
+        }
+      }
+
+      if (activeLinks.length === 0) {
+        recentList.innerHTML = `<p style="color: var(--text-muted); font-size: 13px; text-align: center; margin-top: 40px;">No links added yet.<br>Create one to see it here.</p>`;
+      } else {
+        recentList.innerHTML = activeLinks.slice(0, 5).map(l => createRecentItemHTML(l)).join('');
+      }
+
+      if (filtered.length === 0) {
+        gridAll.innerHTML = `<p style="color: var(--text-muted); font-size: 13px;">No links found.</p>`;
+      } else {
+        gridAll.innerHTML = filtered.map(l => createGridCardHTML(l)).join('');
+      }
+
+      if (gridRecent) {
+        if (activeLinks.length === 0) {
+          gridRecent.innerHTML = `<p style="color: var(--text-muted); font-size: 13px;">No links found.</p>`;
+        } else {
+          gridRecent.innerHTML = activeLinks.slice(0, 15).map(l => createGridCardHTML(l)).join('');
+        }
+      }
+
+      gridFavs.innerHTML = favLinks.map(l => createGridCardHTML(l)).join('');
+      gridTrash.innerHTML = trashLinks.map(l => createGridCardHTML(l)).join('');
+
+      document.getElementById('stat-total').innerText = activeLinks.length;
+      document.getElementById('stat-cats').innerText = allCategories.length;
+      document.getElementById('stat-favs').innerText = favLinks.length;
+      document.getElementById('stat-connections').innerText = allCategories.length + activeLinks.length;
+
+      renderConstellationMap();
+      attachActionListeners();
+    }
+
+    function attachActionListeners() {
+      document.querySelectorAll('.btn-fav').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const id = btn.getAttribute('data-id');
+          const link = allLinks.find(l => l.id === id);
+          if (link && currentUser) {
+            await updateDoc(doc(db, "users", currentUser.uid, "links", id), { isFavorite: !link.isFavorite });
+          }
+        });
+      });
+      document.querySelectorAll('.btn-restore').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.id;
+          const link = allLinks.find(l => l.id === id);
+          if (!link || !currentUser) return;
+          await updateDoc(
+            doc(db, "users", currentUser.uid, "links", id),
+            {
+              isDeleted: false
+            }
+          );
+        });
+      });
+      document.querySelectorAll('.btn-edit-link').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.getAttribute('data-id');
+          const link = allLinks.find(l => l.id === id);
+          if (link) {
+            document.getElementById('edit-link-id').value = link.id;
+            document.getElementById('edit-link-url').value = link.url;
+            document.getElementById('edit-link-title').value = link.title;
+            document.getElementById('edit-link-notes').value = link.notes || '';
+            document.getElementById('edit-link-category').value = link.cat;
+            document.getElementById('edit-link-modal').classList.add('active');
+          }
+        });
+      });
+      document.querySelectorAll('.btn-trash').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const id = btn.getAttribute('data-id');
+          const link = allLinks.find(l => l.id === id);
+          if (link && currentUser) {
+            if (link.isDeleted) {
+              if (confirm("Are you sure you want to permanently delete this link?")) {
+                await deleteDoc(doc(db, "users", currentUser.uid, "links", id));
+              }
+            } else {
+              await updateDoc(doc(db, "users", currentUser.uid, "links", id), { isDeleted: true });
+            }
+          }
+        });
+      });
+    }
+
+    function renderCategories() {
+      // 1. Sidebar Category List
+      const sidebarCatList = document.getElementById('sidebar-categories');
+      if (sidebarCatList) {
+        sidebarCatList.innerHTML = allCategories.map(cat => {
+          const count = allLinks.filter(l => l.cat === cat.name && !l.isDeleted).length;
+          return `
+              <a href="#" class="cat-item" data-category="${cat.name}">
+                <div class="cat-dot" style="background: ${cat.color}"></div>
+                <span>${cat.name}</span>
+                <span class="cat-count">${count}</span>
+                <button class="btn-delete-cat" data-id="${cat.id}" data-name="${cat.name}" title="Delete Category" style="background:none;border:none;color:var(--text-muted);cursor:pointer;padding:2px;align-items:center;justify-content:center;">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                </button>
+              </a>
+            `;
+        }).join('');
+
+        // Sidebar Category Click Navigation
+        document.querySelectorAll('#sidebar-categories .cat-item').forEach(item => {
+          item.addEventListener('click', (e) => {
+            if (e.target.closest('.btn-delete-cat')) return;
+            e.preventDefault();
+            navItems.forEach(n => n.classList.remove('active'));
+            document.querySelector('[data-target="view-all-links"]').classList.add('active');
+
+            document.querySelectorAll('#sidebar-categories .cat-item').forEach(c => c.classList.remove('active'));
+            item.classList.add('active');
+            currentCategoryFilter = item.getAttribute('data-category');
+            showView('view-all-links');
+            renderGrids();
+          });
+        });
+
+        // Delete Category Listener
+        document.querySelectorAll('.btn-delete-cat').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            categoryToDeleteId = btn.getAttribute('data-id');
+            categoryToDeleteName = btn.getAttribute('data-name');
+            const deleteModal = document.getElementById('delete-category-modal');
+            if (deleteModal) deleteModal.classList.add('active');
+          });
+        });
+      }
+
+      // 2. Select Category Dropdown
+      const selectCat = document.getElementById('new-link-category');
+      if (selectCat) {
+        selectCat.innerHTML = allCategories.map(cat => `
+            <option value="${cat.name}">${cat.name}</option>
+         `).join('');
+      }
+      const selectEditCat = document.getElementById('edit-link-category');
+      if (selectEditCat) {
+        selectEditCat.innerHTML = allCategories.map(cat => `
+            <option value="${cat.name}">${cat.name}</option>
+         `).join('');
+      }
+    }
+
+    // Category icon paths (matches your existing categoryIcons keys where possible)
+    const mapCategoryIcons = {
+      'AI / ML': '<path d="M9.5 2A2.5 2.5 0 0 0 7 4.5v.5a2.5 2.5 0 0 0-2 4.9V10a2.5 2.5 0 0 0 0 5v.1a2.5 2.5 0 0 0 2 4.9v.5A2.5 2.5 0 0 0 9.5 23c1 0 1.85-.6 2.24-1.45A2.5 2.5 0 0 0 12 20v-16a2.5 2.5 0 0 0-2.5-2z"></path><path d="M14.5 2A2.5 2.5 0 0 1 17 4.5v.5a2.5 2.5 0 0 1 2 4.9V10a2.5 2.5 0 0 1 0 5v.1a2.5 2.5 0 0 1-2 4.9v.5a2.5 2.5 0 0 1-2.5 2.5A2.5 2.5 0 0 1 12 20V4a2.5 2.5 0 0 1 2.5-2z"></path>',
+      'Development': '<polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline>',
+      'Design': '<path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="M2 2l7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle>',
+      'Productivity': '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path>',
+      'Travel': '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>',
+      'Research': '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>'
+    };
+    const defaultCatIconPath = '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>';
+
+    let forceSim = null;
+    let currentZoomTransform = d3.zoomIdentity;
+
+    function renderConstellationMap() {
+      const svg = d3.select('#network-map');
+      const gEdges = d3.select('#edges');
+      const gCats = d3.select('#dynamic-category-nodes');
+      const gLinks = d3.select('#dynamic-link-nodes');
+
+      const overlay = document.getElementById('map-empty-overlay');
+      if (allCategories.length === 0) {
+        overlay.style.display = 'flex';
+        gEdges.html(''); gCats.html(''); gLinks.html('');
+        document.getElementById('map-legend').innerHTML = '';
+        if (forceSim) forceSim.stop();
+        return;
+      } else {
+        overlay.style.display = 'none';
+      }
+
+      const activeLinks = allLinks.filter(l => !l.isDeleted);
+
+      // Save positions of running nodes to prevent jumping
+      const coords = {};
+      if (forceSim) {
+        forceSim.nodes().forEach(n => {
+          coords[n.id] = { x: n.x, y: n.y, vx: n.vx, vy: n.vy };
+        });
+      }
+
+      // Build node + link arrays
+      const nodes = [];
+      const links = [];
+
+      const hubNodeObj = { id: '__hub__', type: 'hub', name: 'My Universe', radius: 20, fx: 400, fy: 200 };
+      if (coords['__hub__']) {
+        hubNodeObj.x = coords['__hub__'].x;
+        hubNodeObj.y = coords['__hub__'].y;
+      }
+      nodes.push(hubNodeObj);
+
+      const hubSel = d3.select('#nodes').selectAll('g.node-center')
+        .data([nodes[0]])
+        .join('g')
+        .attr('class', 'node-center pulsing-hub')
+        .style('transform-origin', '400px 200px');
+
+      hubSel.html(''); // clear on re-render
+      hubSel.append('circle').attr('class', 'hub-glow').attr('r', 30).attr('fill', 'url(#glowHub)').attr('opacity', 0.35);
+      hubSel.append('circle').attr('class', 'hub-core').attr('r', 12);
+      hubSel.append('path')
+        .attr('d', 'M0,-6 L1.5,-1.5 L6,0 L1.5,1.5 L0,6 L-1.5,1.5 L-6,0 L-1.5,-1.5 Z')
+        .attr('fill', '#c37a9a').attr('transform', 'scale(0.8)');
+      hubSel.append('text').attr('class', 'node-label')
+        .attr('y', 34).text('My Universe')
+        .attr('fill', 'var(--text-main)').attr('font-weight', 600);
+
+      allCategories.forEach(cat => {
+        const count = activeLinks.filter(l => l.cat === cat.name).length;
+        const nodeId = 'cat_' + cat.id;
+        const nodeObj = {
+          id: nodeId,
+          type: 'category',
+          name: cat.name,
+          color: cat.color,
+          count,
+          radius: Math.min(16 + count * 2, 30)
+        };
+        if (coords[nodeId]) {
+          nodeObj.x = coords[nodeId].x;
+          nodeObj.y = coords[nodeId].y;
+          nodeObj.vx = coords[nodeId].vx;
+          nodeObj.vy = coords[nodeId].vy;
+        }
+        nodes.push(nodeObj);
+        links.push({ source: '__hub__', target: nodeId, kind: 'hub' });
+      });
+
+      activeLinks.forEach(link => {
+        const cat = allCategories.find(c => c.name === link.cat);
+        if (!cat) return;
+        const nodeId = 'link_' + link.id;
+        const nodeObj = {
+          id: nodeId,
+          type: 'link',
+          title: link.title,
+          domain: link.domain,
+          url: link.url,
+          catName: link.cat,
+          catId: cat.id,
+          color: cat.color,
+          isFavorite: link.isFavorite,
+          linkData: link,
+          radius: link.isFavorite ? 6 : 4
+        };
+        if (coords[nodeId]) {
+          nodeObj.x = coords[nodeId].x;
+          nodeObj.y = coords[nodeId].y;
+          nodeObj.vx = coords[nodeId].vx;
+          nodeObj.vy = coords[nodeId].vy;
+        }
+        nodes.push(nodeObj);
+        links.push({ source: 'cat_' + cat.id, target: nodeId, kind: 'primary' });
+      });
+
+      // Extra "related" edges: same domain OR same notes(non-empty) across different categories
+      for (let i = 0; i < activeLinks.length; i++) {
+        for (let j = i + 1; j < activeLinks.length; j++) {
+          const a = activeLinks[i], b = activeLinks[j];
+          if (a.cat === b.cat) continue;
+          const sameDomain = a.domain && b.domain && a.domain === b.domain;
+          const sameNotes = a.notes && b.notes && a.notes.trim() && a.notes.trim() === b.notes.trim();
+          if (sameDomain || sameNotes) {
+            links.push({ source: 'link_' + a.id, target: 'link_' + b.id, kind: 'related' });
+          }
+        }
+      }
+
+      // Pre-resolve parent category nodes for O(1) radial constraint
+      nodes.forEach(d => {
+        if (d.type === 'link') {
+          d.parentCat = nodes.find(n => n.id === 'cat_' + d.catId);
+        }
+      });
+
+      // Clear dynamic gradients
+      d3.select('#network-map defs').selectAll('radialGradient[id^="catGrad_"]').remove();
+
+      // Edges
+      const edgeSel = gEdges.selectAll('line')
+        .data(links)
+        .join('line')
+        .attr('class', d => 'edge edge-' + d.kind)
+        .attr('stroke', d => {
+          if (d.kind === 'related') return 'rgba(255,255,255,0.4)';
+          const targetNode = nodes.find(n => n.id === (d.target.id || d.target));
+          return targetNode ? targetNode.color : 'rgba(255,255,255,0.3)';
+        })
+        .attr('stroke-width', d => d.kind === 'related' ? 1 : 1.5)
+        .attr('stroke-dasharray', d => d.kind === 'related' ? '3,3' : '2,4')
+        .style('opacity', d => d.kind === 'related' ? 0.1 : 0.6)
+        .style('filter', d => {
+          if (d.kind === 'related') return 'none';
+          const targetNode = nodes.find(n => n.id === (d.target.id || d.target));
+          return targetNode ? `drop-shadow(0 0 3px ${targetNode.color})` : 'none';
+        });
+
+      edgeSel.filter(d => d.kind === 'related')
+        .append('animate'); // placeholder, animated via CSS instead
+
+      // dashoffset animation for related edges
+      edgeSel.filter(d => d.kind === 'related')
+        .style('animation', 'dashflow 2s linear infinite');
+
+      // Category nodes
+      const catNodeSel = gCats.selectAll('g.node-category')
+        .data(nodes.filter(n => n.type === 'category'), d => d.id)
+        .join('g')
+        .attr('class', 'node-category')
+        .style('cursor', 'pointer')
+        .call(drag(forceSim));
+
+      catNodeSel.html('');
+      catNodeSel.each(function (d, i) {
+        const outer = d3.select(this);
+        const g = outer.append('g').attr('class', 'float-wrap')
+          .style('animation-delay', ((i * 0.45) % 4) + 's');
+
+        // Wide soft outer glow (like the hub's halo)
+        g.append('circle').attr('class', 'cat-fill').attr('r', d.radius * 2.4)
+          .attr('fill', d.color).attr('opacity', 0.3)
+          .attr('filter', 'url(#orbGlow)')
+          .style('pointer-events', 'none');
+
+        // Bright lit core using a per-node radial gradient in the category color
+        const gradId = 'catGrad_' + d.id;
+        const grad = d3.select('#network-map defs').append('radialGradient')
+          .attr('id', gradId).attr('cx', '50%').attr('cy', '50%').attr('r', '50%');
+        grad.append('stop').attr('offset', '0%').attr('stop-color', '#fff');
+        grad.append('stop').attr('offset', '45%').attr('stop-color', d.color);
+        grad.append('stop').attr('offset', '100%').attr('stop-color', d.color).attr('stop-opacity', 0.6);
+
+        g.append('circle').attr('class', 'cat-ring-main').attr('r', d.radius)
+          .attr('fill', `url(#${gradId})`)
+          .attr('stroke', '#fff').attr('stroke-width', 1).attr('stroke-opacity', 0.4)
+          .style('filter', d => `drop-shadow(0 0 12px ${d.color})`);
+
+        if (d.count > 0) {
+          const badge = g.append('g').attr('class', 'cat-count-badge')
+            .attr('transform', `translate(${d.radius * 0.7},${-d.radius * 0.7})`);
+          badge.append('circle').attr('r', 9).attr('fill', d.color);
+          badge.append('text').attr('text-anchor', 'middle').attr('dy', 4).text(d.count);
+        }
+        g.append('text').attr('class', 'node-label')
+          .attr('y', d.radius + 16).text(d.name)
+          .attr('fill', 'var(--text-main)').attr('font-weight', 600);
+      });
+
+      catNodeSel.on('mouseenter', (event, d) => {
+        tooltip.innerText = `${d.name} — ${d.count} link${d.count !== 1 ? 's' : ''}`;
+        tooltip.style.opacity = 1;
+      }).on('mousemove', (event) => {
+        const rect = svgMap.getBoundingClientRect();
+        tooltip.style.left = (event.clientX - rect.left) + 'px';
+        tooltip.style.top = (event.clientY - rect.top) + 'px';
+      }).on('mouseleave', () => tooltip.style.opacity = 0);
+
+      // Link (leaf) nodes
+      const linkNodeSel = gLinks.selectAll('g.node-link')
+        .data(nodes.filter(n => n.type === 'link'), d => d.id)
+        .join('g')
+        .attr('class', 'node-link')
+        .style('cursor', 'pointer')
+        .call(drag(forceSim));
+
+      linkNodeSel.html('');
+      linkNodeSel.each(function (d, i) {
+        const outer = d3.select(this);
+        const g = outer.append('g').attr('class', 'float-wrap')
+          .style('animation-delay', ((i * 0.25) % 4) + 's');
+
+        const r = d.isFavorite ? 7 : 5;
+        g.append('circle').attr('class', 'link-dot').attr('r', r)
+          .attr('fill', d.color)
+          .attr('opacity', 0.95)
+          .style('filter', d => `drop-shadow(0 0 8px ${d.color})`);
+        // Lighter inner highlight so the dot reads as "lit" rather than flat
+        g.append('circle').attr('r', r * 0.4)
+          .attr('fill', '#fff').attr('opacity', 0.6)
+          .style('pointer-events', 'none');
+      });
+
+      const labelSel = gLinks.selectAll('text.node-label')
+        .data(nodes.filter(n => n.type === 'link'), d => d.id)
+        .join('text')
+        .attr('class', 'node-label link-only-label')
+        .style('opacity', 0.85)
+        .style('pointer-events', 'none')
+        .style('font-size', '11px')
+        .text(d => d.title);
+
+      linkNodeSel.on('mouseenter', function (event, d) {
+        tooltip.innerHTML = `<strong>${d.title}</strong><br><span style="opacity:.7">${d.domain || ''}</span>`;
+        tooltip.style.opacity = 1;
+      }).on('mousemove', (event) => {
+        const rect = svgMap.getBoundingClientRect();
+        tooltip.style.left = (event.clientX - rect.left) + 'px';
+        tooltip.style.top = (event.clientY - rect.top) + 'px';
+      }).on('mouseleave', () => tooltip.style.opacity = 0)
+        .on('click', (event, d) => openLinkPanel(d.linkData));
+
+      // Legend
+      const legendEl = document.getElementById('map-legend');
+      legendEl.innerHTML = allCategories.map(c =>
+        `<div class="legend-item"><span class="legend-dot" style="background:${c.color}"></span>${c.name}</div>`
+      ).join('');
+
+      // Force simulation
+      if (forceSim) forceSim.stop();
+      forceSim = d3.forceSimulation(nodes)
+        .force('charge', d3.forceManyBody().strength(d => {
+          if (d.type === 'hub') return -500; // Strong hub repulsion to push categories and links outwards
+          if (d.type === 'category') return -200;
+          return -30; // link nodes repel much less so they stay tight around their category
+        }))
+        .force('center', d3.forceCenter(400, 200))
+        .force('collide', d3.forceCollide().radius(d => d.radius + 12))
+        .force('link', d3.forceLink(links).id(d => d.id)
+          .distance(d => {
+            if (d.kind === 'primary') return 40; // tight orbit around category
+            if (d.kind === 'hub') return 120;    // category spacing from hub center
+            return 140; // related links
+          })
+          .strength(d => {
+            if (d.kind === 'primary') return 1.5; // pull link tight to category
+            if (d.kind === 'hub') return 0.8;
+            return 0.02; // very soft pull for related
+          })
+        )
+        .on('tick', ticked);
+
+
+      function ticked() {
+        // Enforce outward radial constraint on link nodes so they float on the outer side (O(1) calculation)
+        nodes.forEach(d => {
+          if (d.type === 'link' && d.parentCat) {
+            const dx = d.parentCat.x - 400;
+            const dy = d.parentCat.y - 200;
+            const len = Math.sqrt(dx * dx + dy * dy);
+            if (len > 0) {
+              const ux = dx / len; // outward unit vector
+              const uy = dy / len;
+              const rx = d.x - d.parentCat.x;
+              const ry = d.y - d.parentCat.y;
+              const dot = rx * ux + ry * uy; // projection along outward vector
+              if (dot < 15) {
+                d.x += ux * (25 - dot);
+                d.y += uy * (25 - dot);
+              }
+            }
+          }
+        });
+
+        edgeSel
+          .attr('x1', d => d.source.x).attr('y1', d => d.source.y)
+          .attr('x2', d => d.target.x).attr('y2', d => d.target.y);
+
+        hubSel.attr('transform', d => `translate(${d.x},${d.y})`);
+        catNodeSel.attr('transform', d => `translate(${d.x},${d.y})`);
+        linkNodeSel.attr('transform', d => `translate(${d.x},${d.y})`);
+        labelSel.attr('x', d => d.x).attr('y', d => d.y - d.radius - 6).attr('text-anchor', 'middle');
+      }
+    }
+
+      function drag(sim) {
+        function dragstarted(event, d) {
+          if (!event.active && forceSim) forceSim.alphaTarget(0.3).restart();
+          d.fx = d.x; d.fy = d.y;
+        }
+        function dragged(event, d) { d.fx = event.x; d.fy = event.y; }
+        function dragended(event, d) {
+          if (!event.active && forceSim) forceSim.alphaTarget(0);
+          if (d.type !== 'category') { d.fx = null; d.fy = null; }
+        }
+        return d3.drag().on('start', dragstarted).on('drag', dragged).on('end', dragended);
+      }
+
+    // Zoom + Pan
+    const zoomBehavior = d3.zoom()
+      .scaleExtent([0.4, 3])
+      .on('zoom', (event) => {
+        currentZoomTransform = event.transform;
+        d3.select('#stars').attr('transform', event.transform);
+        d3.select('#edges').attr('transform', event.transform);
+        d3.select('#nodes').attr('transform', event.transform);
+      });
+
+    d3.select('#network-map').call(zoomBehavior);
+
+    document.querySelectorAll('.map-btn').forEach((btn, i) => {
+      btn.addEventListener('click', () => {
+        const svgSel = d3.select('#network-map');
+        if (i === 0) svgSel.transition().call(zoomBehavior.scaleBy, 0.8);   // "-"
+        else if (i === 1) svgSel.transition().call(zoomBehavior.scaleBy, 1.25); // "+"
+        else svgSel.transition().call(zoomBehavior.transform, d3.zoomIdentity); // fullscreen/reset
+      });
+    });
+
+    function openCategoryPanel(cat) {
+      const panel = document.getElementById('node-side-panel');
+      document.getElementById('panel-content').innerHTML = `
+        <div class="panel-title">${cat.name}</div>
+        <div class="panel-domain">${cat.count} link${cat.count !== 1 ? 's' : ''}</div>
+        <div class="panel-row"><span>Color</span><span style="display:flex;align-items:center;gap:6px;">${cat.color}<span style="width:10px;height:10px;border-radius:50%;background:${cat.color};display:inline-block;"></span></span></div>
+      `;
+      panel.classList.add('active');
+    }
+
+    function openLinkPanel(link) {
+      const panel = document.getElementById('node-side-panel');
+      const absoluteUrl = link.url.startsWith('http') ? link.url : 'https://' + link.url;
+      panel.setAttribute('data-active-id', link.id);
+      document.getElementById('panel-content').innerHTML = `
+        <div class="panel-title">${link.title}</div>
+        <div class="panel-domain">${link.domain || ''}</div>
+        <div class="panel-row"><span>URL</span><span style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${link.url}</span></div>
+        <div class="panel-row"><span>Notes</span><span style="max-width:160px;text-align:right;">${link.notes || '—'}</span></div>
+        <div class="panel-actions">
+          <button class="action-btn" onclick="window.open('${absoluteUrl}','_blank')">Open</button>
+          <button class="action-btn btn-fav" data-id="${link.id}" title="${link.isFavorite ? 'Remove Favorite' : 'Add Favorite'}">
+            ${link.isFavorite ?
+              '<svg width="13" height="13" viewBox="0 0 24 24" fill="var(--accent-grad-1)" stroke="var(--accent-grad-1)" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>' :
+              '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>'}
+          </button>
+          <button class="action-btn btn-edit-link" data-id="${link.id}" title="Edit Link">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+          </button>
+          <button class="action-btn btn-trash" data-id="${link.id}">🗑</button>
+        </div>
+      `;
+      panel.classList.add('active');
+      attachActionListeners(); // re-bind fav/trash inside panel
+    }
+
+    document.getElementById('btn-close-panel').addEventListener('click', () => {
+      document.getElementById('node-side-panel').classList.remove('active');
+    });
+
+    // Modals & Popovers
+    const modalAdd = document.getElementById('add-link-modal');
+    document.getElementById('btn-add-link').addEventListener('click', () => modalAdd.classList.add('active'));
+    document.getElementById('btn-close-modal').addEventListener('click', () => modalAdd.classList.remove('active'));
+
+    const btnBell = document.getElementById('btn-bell');
+    const popNotifs = document.getElementById('popover-notifications');
+    btnBell.addEventListener('click', (e) => { e.stopPropagation(); popNotifs.classList.toggle('active'); popProfile.classList.remove('active'); });
+
+    const btnProfile = document.getElementById('btn-profile');
+    const popProfile = document.getElementById('popover-profile');
+    btnProfile.addEventListener('click', (e) => { e.stopPropagation(); popProfile.classList.toggle('active'); popNotifs.classList.remove('active'); });
+
+    document.addEventListener('click', () => { popNotifs.classList.remove('active'); popProfile.classList.remove('active'); });
+
+    // Add New Link Save
+    document.getElementById('btn-save-link').addEventListener('click', async () => {
+      if (!currentUser) return;
+      const url = document.getElementById('new-link-url').value;
+      const title = document.getElementById('new-link-title').value;
+      const notes = document.getElementById('new-link-notes').value;
+      const catSelect = document.getElementById('new-link-category');
+      const catName = catSelect.value;
+
+      if (!url || !title) return alert("Fill in URL and Title");
+
+      let domain = url;
+      try { domain = new URL(url.startsWith('http') ? url : 'https://' + url).hostname; } catch (e) { }
+
+      const matchingCat = allCategories.find(c => c.name === catName);
+      const catColor = matchingCat ? matchingCat.color : 'var(--cat-1)';
+
+      const newLink = {
+        url,
+        title,
+        notes,
+        domain,
+        cat: catName,
+        color: catColor,
+        createdAt: serverTimestamp(),
+        isFavorite: false,
+        isDeleted: false
+      };
+
+      // Close modal and reset fields immediately
+      modalAdd.classList.remove('active');
+      document.getElementById('new-link-url').value = '';
+      document.getElementById('new-link-title').value = '';
+      document.getElementById('new-link-notes').value = '';
+
+      try {
+        await addDoc(collection(db, "users", currentUser.uid, "links"), newLink);
+      } catch (err) {
+        console.error("Error adding link:", err);
+      }
+    });
+    // Add Category Modal Pickers & Logic
+    const categoryIcons = [
+      { key: 'folder', svg: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>' },
+      { key: 'bookmark', svg: '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>' },
+      { key: 'tag', svg: '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line>' },
+      { key: 'study', svg: '<path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path>' },
+      { key: 'code', svg: '<polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline>' },
+      { key: 'travel', svg: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>' },
+      { key: 'music', svg: '<path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle>' },
+      { key: 'more', svg: '<circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle>' }
+    ];
+    const categoryColors = ['#ffccd5', '#ff85a1', '#ff477e', '#ff0a54', '#b5179e', '#7209b7', '#560bad', '#3c096c'];
+
+    let selectedIcon = 'folder';
+    let selectedColor = categoryColors[0];
+    let selectedEditIcon = 'folder';
+    let selectedEditColor = categoryColors[0];
+
+    function renderPickers() {
+      const iconPicker = document.getElementById('icon-picker');
+      const colorPicker = document.getElementById('color-picker');
+      if (iconPicker) {
+        iconPicker.innerHTML = categoryIcons.map(ic => `
+          <div class="icon-btn-choice ${ic.key === selectedIcon ? 'selected' : ''}" data-icon="${ic.key}">
+            <svg viewBox="0 0 24 24">${ic.svg}</svg>
+          </div>`).join('');
+      }
+      if (colorPicker) {
+        colorPicker.innerHTML = categoryColors.map(c => `
+          <div class="color-swatch ${c === selectedColor ? 'selected' : ''}" data-color="${c}" style="background:${c}"></div>`).join('');
+      }
+
+      document.querySelectorAll('#icon-picker .icon-btn-choice').forEach(el => {
+        el.onclick = () => { selectedIcon = el.dataset.icon; renderPickers(); };
+      });
+      document.querySelectorAll('#color-picker .color-swatch').forEach(el => {
+        el.onclick = () => { selectedColor = el.dataset.color; renderPickers(); };
+      });
+    }
+
+    function renderEditPickers() {
+      const iconPicker = document.getElementById('edit-icon-picker');
+      const colorPicker = document.getElementById('edit-color-picker');
+      if (iconPicker) {
+        iconPicker.innerHTML = categoryIcons.map(ic => `
+          <div class="icon-btn-choice ${ic.key === selectedEditIcon ? 'selected' : ''}" data-icon="${ic.key}">
+            <svg viewBox="0 0 24 24">${ic.svg}</svg>
+          </div>`).join('');
+      }
+      if (colorPicker) {
+        colorPicker.innerHTML = categoryColors.map(c => `
+          <div class="color-swatch ${c === selectedEditColor ? 'selected' : ''}" data-color="${c}" style="background:${c}"></div>`).join('');
+      }
+
+      document.querySelectorAll('#edit-icon-picker .icon-btn-choice').forEach(el => {
+        el.onclick = () => { selectedEditIcon = el.dataset.icon; renderEditPickers(); };
+      });
+      document.querySelectorAll('#edit-color-picker .color-swatch').forEach(el => {
+        el.onclick = () => { selectedEditColor = el.dataset.color; renderEditPickers(); };
+      });
+    }
+
+    const modalCategory = document.getElementById('add-category-modal');
+    document.getElementById('btn-add-category').addEventListener('click', (e) => {
+      e.preventDefault();
+      selectedIcon = 'folder';
+      selectedColor = categoryColors[allCategories.length % categoryColors.length];
+      renderPickers();
+      document.getElementById('new-cat-name').value = '';
+      document.getElementById('new-cat-desc').value = '';
+      modalCategory.classList.add('active');
+    });
+    document.getElementById('btn-close-category-modal').addEventListener('click', () => modalCategory.classList.remove('active'));
+    document.getElementById('btn-cancel-category').addEventListener('click', (e) => {
+      e.preventDefault();
+      modalCategory.classList.remove('active');
+    });
+
+    const modalEditCategory = document.getElementById('edit-category-modal');
+    document.getElementById('btn-close-edit-category-modal').addEventListener('click', () => modalEditCategory.classList.remove('active'));
+    document.getElementById('btn-cancel-edit-category').addEventListener('click', (e) => {
+      e.preventDefault();
+      modalEditCategory.classList.remove('active');
+    });
+
+    document.getElementById('btn-edit-current-category').addEventListener('click', (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      if (!currentCategoryFilter) return;
+      const cat = allCategories.find(c => c.name === currentCategoryFilter);
+      if (cat) {
+        document.getElementById('edit-cat-id').value = cat.id;
+        document.getElementById('edit-cat-name').value = cat.name;
+        document.getElementById('edit-cat-desc').value = cat.description || '';
+        selectedEditIcon = cat.icon || 'folder';
+        selectedEditColor = cat.color || categoryColors[0];
+        renderEditPickers();
+        document.getElementById('edit-category-modal').classList.add('active');
+      }
+    });
+
+    document.getElementById('btn-update-category').addEventListener('click', async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const id = document.getElementById('edit-cat-id').value;
+      const name = document.getElementById('edit-cat-name').value.trim();
+      const desc = document.getElementById('edit-cat-desc').value.trim();
+      if (!name) return alert("Please enter a category name.");
+
+      const categoryToEdit = allCategories.find(c => c.id === id);
+      if (!categoryToEdit) return;
+
+      const oldName = categoryToEdit.name;
+
+      if (allCategories.some(c => c.id !== id && c.name.toLowerCase() === name.toLowerCase())) {
+        return alert("A category with this name already exists.");
+      }
+
+      modalEditCategory.classList.remove('active');
+
+      try {
+        await updateDoc(doc(db, "users", currentUser.uid, "categories", id), {
+          name, description: desc, icon: selectedEditIcon, color: selectedEditColor
+        });
+
+        // Update all links belonging to the old category name to prevent orphan links
+        if (oldName !== name) {
+          const linksToUpdate = allLinks.filter(l => l.cat === oldName);
+          const promises = linksToUpdate.map(l => 
+            updateDoc(doc(db, "users", currentUser.uid, "links", l.id), { cat: name, color: selectedEditColor })
+          );
+          await Promise.all(promises);
+        }
+      } catch (err) {
+        console.error("Error updating category:", err);
+      }
+    });
+
+    const modalEditLink = document.getElementById('edit-link-modal');
+    document.getElementById('btn-close-edit-link-modal').addEventListener('click', () => modalEditLink.classList.remove('active'));
+    document.getElementById('btn-save-edit-link').addEventListener('click', async () => {
+      if (!currentUser) return;
+      const id = document.getElementById('edit-link-id').value;
+      const url = document.getElementById('edit-link-url').value.trim();
+      const title = document.getElementById('edit-link-title').value.trim();
+      const notes = document.getElementById('edit-link-notes').value.trim();
+      const catSelect = document.getElementById('edit-link-category');
+      const catName = catSelect.value;
+
+      if (!url || !title) return alert("Fill in URL and Title");
+
+      let domain = url;
+      try { domain = new URL(url.startsWith('http') ? url : 'https://' + url).hostname; } catch (e) { }
+
+      const matchingCat = allCategories.find(c => c.name === catName);
+      const catColor = matchingCat ? matchingCat.color : 'var(--cat-1)';
+
+      modalEditLink.classList.remove('active');
+
+      try {
+        await updateDoc(doc(db, "users", currentUser.uid, "links", id), {
+          url,
+          title,
+          notes,
+          domain,
+          cat: catName,
+          color: catColor
+        });
+      } catch (err) {
+        console.error("Error updating link:", err);
+      }
+    });
+
+    document.getElementById('btn-create-category').addEventListener('click', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('new-cat-name').value.trim();
+      const desc = document.getElementById('new-cat-desc').value.trim();
+      if (!name) return alert("Please enter a category name.");
+      if (allCategories.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+        return alert("A category with this name already exists.");
+      }
+
+      // Close modal and reset fields immediately
+      modalCategory.classList.remove('active');
+      document.getElementById('new-cat-name').value = '';
+      document.getElementById('new-cat-desc').value = '';
+
+      try {
+        await addDoc(collection(db, "users", currentUser.uid, "categories"), {
+          name, description: desc, icon: selectedIcon, color: selectedColor,
+          createdAt: serverTimestamp()
+        });
+      } catch (err) {
+        console.error("Error adding category:", err);
+      }
+    });
+
+    function setupDataListener() {
+      if (unsubscribeLinks) unsubscribeLinks();
+      const q = query(collection(db, "users", currentUser.uid, "links"));
+      unsubscribeLinks = onSnapshot(q, (snapshot) => {
+        allLinks = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        allLinks.sort((a, b) => {
+          const timeA = a.createdAt?.seconds ? a.createdAt.seconds * 1000 : (a.createdAt?.toMillis?.() || Date.now());
+          const timeB = b.createdAt?.seconds ? b.createdAt.seconds * 1000 : (b.createdAt?.toMillis?.() || Date.now());
+          return timeB - timeA;
+        });
+        renderCategories();
+        renderGrids();
+
+        // Refresh active side panel UI if currently open
+        const panel = document.getElementById('node-side-panel');
+        if (panel && panel.classList.contains('active')) {
+          const activeId = panel.getAttribute('data-active-id');
+          const updatedLink = allLinks.find(l => l.id === activeId);
+          if (updatedLink) {
+            if (updatedLink.isDeleted) {
+              panel.classList.remove('active');
+            } else {
+              openLinkPanel(updatedLink);
+            }
+          } else {
+            panel.classList.remove('active');
+          }
+        }
+      }, (error) => {
+        console.error("Error listening to links:", error);
+      });
+    }
+
+    function setupCategoriesListener() {
+      if (unsubscribeCategories) unsubscribeCategories();
+      const q = query(collection(db, "users", currentUser.uid, "categories"));
+      unsubscribeCategories = onSnapshot(q, (snapshot) => {
+        allCategories = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        allCategories.sort((a, b) => {
+          const timeA = a.createdAt?.seconds ? a.createdAt.seconds * 1000 : (a.createdAt?.toMillis?.() || Date.now());
+          const timeB = b.createdAt?.seconds ? b.createdAt.seconds * 1000 : (b.createdAt?.toMillis?.() || Date.now());
+          return timeA - timeB;
+        });
+        renderCategories();
+        renderGrids();
+      }, (error) => {
+        console.error("Error listening to categories:", error);
+      });
+    }
+
+    // Firebase Auth
+    onAuthStateChanged(auth, async user => {
+      if (user) {
+        currentUser = user;
+
+        // Set temporary fallback name immediately
+        const tempName = user.displayName || user.email.split('@')[0] || "Explorer";
+        document.getElementById('welcome-name').innerHTML = `Welcome back, ${tempName} ✨`;
+        document.getElementById('user-avatar').innerText = tempName.charAt(0).toUpperCase();
+
+        // Listen to user document for live/cached username updates
+        onSnapshot(doc(db, "users", user.uid), (userDoc) => {
+          if (userDoc.exists()) {
+            const uData = userDoc.data();
+            const finalName = uData.username || uData.displayName || user.displayName || user.email.split('@')[0] || "Explorer";
+            document.getElementById('welcome-name').innerHTML = `Welcome back, ${finalName} ✨`;
+            document.getElementById('user-avatar').innerText = finalName.charAt(0).toUpperCase();
+          }
+        }, (error) => {
+          console.error("Error listening to user profile:", error);
+        });
+
+        // Start listeners directly (empty state for new users)
+        setupCategoriesListener();
+        setupDataListener();
+
+      } else {
+        window.location.href = 'index.html';
+      }
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', (e) => {
+      e.preventDefault();
+      signOut(auth);
+    });
+
+    // Delete Category Modal Wiring
+    const deleteCatModal = document.getElementById('delete-category-modal');
+    document.getElementById('btn-close-delete-modal').addEventListener('click', () => deleteCatModal.classList.remove('active'));
+    document.getElementById('btn-cancel-delete-cat').addEventListener('click', (e) => {
+      e.preventDefault();
+      deleteCatModal.classList.remove('active');
+    });
+    document.getElementById('btn-confirm-delete-cat').addEventListener('click', async (e) => {
+      e.preventDefault();
+      if (!categoryToDeleteId || !currentUser) return;
+
+      try {
+        // Delete category document
+        await deleteDoc(doc(db, "users", currentUser.uid, "categories", categoryToDeleteId));
+
+        // Move all links in this category to Trash
+        const matchingLinks = allLinks.filter(l => l.cat === categoryToDeleteName && !l.isDeleted);
+        for (const link of matchingLinks) {
+          await updateDoc(doc(db, "users", currentUser.uid, "links", link.id), { isDeleted: true });
+        }
+
+        // Clear active category filter if it matches deleted one
+        if (currentCategoryFilter === categoryToDeleteName) {
+          currentCategoryFilter = null;
+          document.querySelectorAll('#sidebar-categories .cat-item').forEach(c => c.classList.remove('active'));
+        }
+
+        deleteCatModal.classList.remove('active');
+      } catch (err) {
+        console.error("Error deleting category:", err);
+      }
+    });
+
+
+    // Sidebar Add Category button listener
+    const btnSidebarAddCat = document.getElementById('btn-sidebar-add-category');
+    if (btnSidebarAddCat) {
+      btnSidebarAddCat.addEventListener('click', (e) => {
+        e.preventDefault();
+        document.getElementById('btn-add-category').click();
+      });
+    }
+  </script>
+</body>
+
+</html>
