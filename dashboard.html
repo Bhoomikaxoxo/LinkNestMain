@@ -185,7 +185,7 @@
       width: 100%;
       display: flex;
       justify-content: center;
-      align-items: center;
+      align-items: stretch;
       box-sizing: border-box;
       min-height: 0;
     }
@@ -194,9 +194,11 @@
       width: 100%;
       max-width: 1600px;
       height: 100%;
+      min-height: 0;
       border-radius: 32px;
       display: grid;
       grid-template-columns: 240px 1fr 320px;
+      grid-template-rows: minmax(0, 1fr);
       overflow: hidden;
     }
 
@@ -274,10 +276,14 @@
     .cat-list {
       list-style: none;
       padding: 0;
+      padding-right: 4px;
+      /* for scrollbar */
       margin: 0;
       display: flex;
       flex-direction: column;
       gap: 4px;
+      flex: 1;
+      overflow-y: auto;
     }
 
     .cat-item {
@@ -369,6 +375,7 @@
       padding: 0;
       transition: all 0.2s;
     }
+
     .btn-edit-cat-header:hover {
       background: rgba(255, 255, 255, 0.12);
       border-color: rgba(255, 255, 255, 0.24);
@@ -377,12 +384,17 @@
 
     /* Center Content */
     .center-col {
+      box-sizing: border-box;
       padding: 40px;
       display: flex;
       flex-direction: column;
       gap: 32px;
       overflow-y: auto;
+      height: 100%;
+      min-height: 0;
     }
+
+    /* Removed .center-col::after hack */
 
     .header-top {
       display: flex;
@@ -917,17 +929,34 @@
     }
 
     @keyframes floatCat {
-      0%, 100% { transform: translate(0px, 0px); }
-      50% { transform: translate(3px, -3px); }
+
+      0%,
+      100% {
+        transform: translate(0px, 0px);
+      }
+
+      50% {
+        transform: translate(3px, -3px);
+      }
     }
+
     @keyframes floatLink {
-      0%, 100% { transform: translate(0px, 0px); }
-      50% { transform: translate(2px, -2px); }
+
+      0%,
+      100% {
+        transform: translate(0px, 0px);
+      }
+
+      50% {
+        transform: translate(2px, -2px);
+      }
     }
-    .node-category > .float-wrap {
+
+    .node-category>.float-wrap {
       animation: floatCat 4s ease-in-out infinite;
     }
-    .node-link > .float-wrap {
+
+    .node-link>.float-wrap {
       animation: floatLink 3.5s ease-in-out infinite;
     }
 
@@ -1183,14 +1212,110 @@
       height: 18px;
       fill: none;
       stroke: currentColor;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
     }
 
-    .icon-btn-choice:hover {
-      background: rgba(255, 255, 255, 0.1);
-      color: white;
+    .user-email-row, .user-joined-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .card-section-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .universe-stats-grid {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .stat-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stat-info {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .settings-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: 0.2s;
+    }
+    .setting-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .setting-row:first-child {
+      padding-top: 0;
+    }
+    .setting-row:hover {
+      color: var(--text-main);
+    }
+
+    .setting-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+    }
+    
+    .setting-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .setting-val {
+      font-size: 13px;
     }
 
     .icon-btn-choice.selected {
@@ -1331,6 +1456,111 @@
         stroke-dashoffset: -12;
       }
     }
+/* Profile Modal Container */
+.profile-modal-container {
+  width: 100%;
+  max-width: 480px;
+  max-height: 85vh;
+  border-radius: 24px;
+  background: rgba(20, 14, 26, 0.55);
+  backdrop-filter: blur(16px) saturate(120%);
+  -webkit-backdrop-filter: blur(16px) saturate(120%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+.profile-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.profile-content-scroll {
+  padding: 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.profile-card {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.user-info-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.avatar-container {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.profile-avatar-large {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-grad-1), var(--accent-grad-3));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 600;
+  font-size: 28px;
+  color: white;
+}
+
+.btn-avatar-edit {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: white;
+  color: #111;
+  border: 2px solid rgba(20, 14, 26, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.user-details {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.user-details h3 {
+  font-family: 'Inter', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.user-handle {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
   </style>
 </head>
 
@@ -1424,7 +1654,7 @@
         <div style="border-top: 1px solid var(--glass-border); margin: 12px 0; width: 100%;"></div>
 
         <!-- Categories Header + List -->
-        <div style="width: 100%;">
+        <div style="width: 100%; flex: 1; display: flex; flex-direction: column; min-height: 0;">
           <div class="cat-header">
             <span class="label" style="color: var(--text-muted);">CATEGORIES</span>
             <button class="icon-btn" id="btn-add-category" style="padding:4px">
@@ -1557,7 +1787,7 @@
                   </path>
                 </svg></button>
             </div>
-            <div class="map-legend" id="map-legend"></div>
+
 
             <svg class="svg-canvas" viewBox="0 0 800 400" id="network-map">
               <defs>
@@ -1623,9 +1853,10 @@
         <!-- All Links View -->
         <div id="view-all-links" class="view" style="display: none;">
           <h2 class="serif" style="font-size: 28px; margin-bottom: 24px; display: flex; align-items: center; gap: 8px;">
-            All Links <span id="category-filter-label"></span>
+            <span id="category-filter-label">All Links</span>
             <button id="btn-edit-current-category" class="btn-edit-cat-header" title="Edit Category">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 20h9"></path>
                 <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
               </svg>
@@ -1692,7 +1923,7 @@
   </div>
 
   <div id="popover-profile" class="popover glass">
-    <a href="#" class="popover-item">
+    <a href="#" class="popover-item" id="btn-open-profile">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
         <circle cx="12" cy="7" r="4"></circle>
@@ -1969,6 +2200,215 @@
     </div>
   </div>
 
+  <!-- Profile Modal -->
+  <div class="modal-wrapper" id="profile-modal">
+    <div class="profile-modal-container glass">
+      <div class="profile-header">
+        <button class="icon-btn" id="btn-close-profile" style="color:var(--text-main)">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <span class="profile-title" id="profile-title-text">Profile</span>
+      </div>
+
+      <div class="profile-content-scroll">
+        <!-- User Info Card -->
+        <div class="profile-card user-info-card">
+          <div class="avatar-container">
+            <div class="profile-avatar-large" id="profile-modal-avatar">N</div>
+            <button class="btn-avatar-edit">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="13" r="4"></circle>
+              </svg>
+            </button>
+          </div>
+          <div class="user-details">
+            <h3 id="profile-modal-name">Nikhil Sharma</h3>
+            <span class="user-handle" id="profile-modal-handle">@nikhil.linknest</span>
+            <div class="user-email-row">
+              <span id="profile-modal-email">nikhil@example.com</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="#22c55e" stroke="#22c55e">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <polyline points="9 12 11 14 15 10" stroke="var(--bg-main)" stroke-width="2"></polyline>
+              </svg>
+            </div>
+            <div class="user-joined-row">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <span id="profile-modal-joined">Joined April 2024</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Your Universe Card -->
+        <div class="profile-card">
+          <div class="card-section-title">YOUR UNIVERSE</div>
+          <div class="universe-stats-grid">
+            <div class="stat-item">
+              <div class="stat-icon" style="background: rgba(147,51,234,0.1); color: #c084fc;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Total Links</span>
+                <span class="stat-val" id="profile-stat-links">0</span>
+              </div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-icon" style="background: rgba(147,51,234,0.1); color: #c084fc;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Categories</span>
+                <span class="stat-val" id="profile-stat-cats">0</span>
+              </div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-icon" style="background: rgba(147,51,234,0.1); color: #c084fc;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Favorites</span>
+                <span class="stat-val" id="profile-stat-favs">0</span>
+              </div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-icon" style="background: rgba(147,51,234,0.1); color: #c084fc;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Connections</span>
+                <span class="stat-val" id="profile-stat-connections">0</span>
+              </div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-icon" style="background: rgba(147,51,234,0.1); color: #c084fc;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Storage Used</span>
+                <span class="stat-val" id="profile-stat-storage">0 KB</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Security Card -->
+        <div class="profile-card">
+          <div class="card-section-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            SECURITY
+          </div>
+          <div class="settings-list">
+            <div class="setting-row">
+              <div class="setting-left">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                <span>Change Password</span>
+              </div>
+              <div class="setting-right">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </div>
+            </div>
+            <div class="setting-row" style="cursor: default;">
+              <div class="setting-left">
+                <svg width="16" height="16" viewBox="0 0 24 24">
+                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/>
+                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.99.66-2.25 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                  <path fill="#FBBC05" d="M5.84 14.09A6.9 6.9 0 0 1 5.48 12c0-.73.13-1.43.36-2.09V7.07H2.18A11 11 0 0 0 1 12c0 1.77.42 3.45 1.18 4.93l3.66-2.84z"/>
+                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                <span>Connected Account</span>
+              </div>
+              <div class="setting-right">
+                <span class="setting-val">Google</span>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-left">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>
+                <span>Two-factor Authentication</span>
+              </div>
+              <div class="setting-right">
+                <span class="setting-val">Disabled</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-left">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                <span>Active Sessions</span>
+              </div>
+              <div class="setting-right">
+                <span class="setting-val">3 active</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Data & Privacy Card -->
+        <div class="profile-card">
+          <div class="card-section-title">DATA & PRIVACY</div>
+          <div class="settings-list">
+            <div class="setting-row">
+              <div class="setting-left">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                <span>Export All Links</span>
+              </div>
+              <div class="setting-right">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </div>
+            </div>
+            <div class="setting-row" style="color: #ef4444;">
+              <div class="setting-left">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                <span>Delete Account</span>
+              </div>
+              <div class="setting-right">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-content-scroll" id="profile-subview-password" style="display:none;">
+        <div class="profile-card">
+          <div class="card-section-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            CHANGE PASSWORD
+          </div>
+          <div class="input-group" style="margin-bottom:16px;">
+            <label>Current Password</label>
+            <input type="password" id="pw-current" class="login-input" style="padding-left:16px" placeholder="••••••••" />
+          </div>
+          <div class="input-group" style="margin-bottom:16px;">
+            <label>New Password</label>
+            <input type="password" id="pw-new" class="login-input" style="padding-left:16px" placeholder="••••••••" />
+          </div>
+          <div class="input-group" style="margin-bottom:16px;">
+            <label>Confirm New Password</label>
+            <input type="password" id="pw-confirm" class="login-input" style="padding-left:16px" placeholder="••••••••" />
+          </div>
+          <p id="pw-error" style="color:var(--error); font-size:13px; display:none; margin:0 0 12px;"></p>
+          <button class="btn-login" id="btn-submit-password">UPDATE PASSWORD</button>
+        </div>
+      </div>
+      
+      <div class="profile-content-scroll" id="profile-subview-sessions" style="display:none;">
+        <div class="profile-card">
+          <div class="card-section-title">ACTIVE SESSIONS</div>
+          <div id="sessions-list" style="display:flex; flex-direction:column; gap:14px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Node Detail Side Panel -->
   <div class="node-side-panel" id="node-side-panel">
     <button class="modal-close" id="btn-close-panel" style="position:absolute; top:16px; right:16px;">
@@ -1981,9 +2421,15 @@
   </div>
 
   <script type="module">
+    window.onerror = function (msg, url, line, col, error) {
+      alert('JS Error: ' + msg + ' (Line ' + line + ')');
+    };
+    window.addEventListener('unhandledrejection', function (event) {
+      alert('Promise Error: ' + (event.reason ? event.reason.message || event.reason : 'Unknown'));
+    });
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
     import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-    import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, collection, addDoc, onSnapshot, query, orderBy, updateDoc, deleteDoc, serverTimestamp, getDocs, limit } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, collection, addDoc, onSnapshot, query, orderBy, updateDoc, deleteDoc, serverTimestamp, getDocs, limit, setDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyChnz9uISeCTBZP_q2n7v5LVR5WjimL9TQ",
@@ -2055,6 +2501,45 @@
     }
 
     // Render Recent Item HTML (Compact right-sidebar widget)
+    document.addEventListener('click', async (e) => {
+      const card = e.target.closest('.track-click');
+      // Only handle the click if the target wasn't a button or action icon
+      if (card && !e.target.closest('button') && !e.target.closest('.action-btn')) {
+        const url = card.getAttribute('data-url');
+        const id = card.getAttribute('data-id');
+
+        // if they clicked an internal <a> tag, it will open by itself, 
+        // we only need to call window.open if they clicked the card background
+        if (!e.target.closest('a') && url) {
+          window.open(url, '_blank');
+        }
+
+        if (id && currentUser) {
+          try {
+            await updateDoc(doc(db, "users", currentUser.uid, "links", id), {
+              lastInteractedAt: Date.now()
+            });
+          } catch (err) {
+            console.error(err);
+          }
+        }
+      } else {
+        // if they directly clicked an a tag with target _blank that wasn't caught above
+        const linkAnchor = e.target.closest('a[target="_blank"]');
+        if (linkAnchor && linkAnchor.closest('.track-click')) {
+          const parentCard = linkAnchor.closest('.track-click');
+          const id = parentCard.getAttribute('data-id');
+          if (id && currentUser) {
+            try {
+              await updateDoc(doc(db, "users", currentUser.uid, "links", id), {
+                lastInteractedAt: Date.now()
+              });
+            } catch (err) { }
+          }
+        }
+      }
+    });
+
     function createRecentItemHTML(link) {
       const favIcon = link.isFavorite ?
         '<svg width="14" height="14" viewBox="0 0 24 24" fill="var(--accent-grad-1)" stroke="var(--accent-grad-1)" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>' :
@@ -2070,7 +2555,7 @@
       const absoluteUrl = link.url.startsWith('http') ? link.url : 'https://' + link.url;
 
       return `
-        <div class="recent-item glass" onclick="window.open('${absoluteUrl}', '_blank')">
+        <div class="recent-item glass track-click" data-url="${absoluteUrl}" data-id="${link.id}" style="cursor: pointer;">
           <div class="fav-icon"><img src="${faviconUrl}" alt="favicon" style="width:100%; height:100%; object-fit:contain;" onerror="this.style.display='none'"></div>
           <div class="link-details">
             <div class="link-title"><a href="${absoluteUrl}" target="_blank" style="color:inherit; text-decoration:none; display:flex; align-items:center; gap:6px;">${link.title} <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.5;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></div>
@@ -2105,7 +2590,7 @@
       const timeStr = timeAgo(link.createdAt);
 
       return `
-        <div class="grid-card glass" onclick="window.open('${absoluteUrl}', '_blank')">
+        <div class="grid-card glass track-click" data-url="${absoluteUrl}" data-id="${link.id}" style="cursor: pointer;">
           <div class="fav-icon"><img src="${faviconUrl}" alt="favicon" onerror="this.style.display='none'"></div>
           <div class="link-details">
             <div class="link-title">
@@ -2171,7 +2656,7 @@
       const trashLinks = allLinks.filter(l => l.isDeleted);
 
       let filtered = currentCategoryFilter ? activeLinks.filter(l => l.cat === currentCategoryFilter) : activeLinks;
-      document.getElementById('category-filter-label').innerText = currentCategoryFilter ? ` — ${currentCategoryFilter}` : '';
+      document.getElementById('category-filter-label').innerText = currentCategoryFilter ? currentCategoryFilter : 'All Links';
 
       const editCatBtn = document.getElementById('btn-edit-current-category');
       if (editCatBtn) {
@@ -2182,10 +2667,28 @@
         }
       }
 
-      if (activeLinks.length === 0) {
-        recentList.innerHTML = `<p style="color: var(--text-muted); font-size: 13px; text-align: center; margin-top: 40px;">No links added yet.<br>Create one to see it here.</p>`;
+      const now = Date.now();
+      const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
+
+      const recentInteractionLinks = allLinks.filter(l => {
+        const interactedTime = l.lastInteractedAt || (l.createdAt ? (l.createdAt.toMillis ? l.createdAt.toMillis() : l.createdAt.seconds * 1000) : 0);
+        return (now - interactedTime) <= SIX_HOURS_MS;
+      }).sort((a, b) => {
+        const timeA = a.lastInteractedAt || (a.createdAt ? (a.createdAt.toMillis ? a.createdAt.toMillis() : a.createdAt.seconds * 1000) : 0);
+        const timeB = b.lastInteractedAt || (b.createdAt ? (b.createdAt.toMillis ? b.createdAt.toMillis() : b.createdAt.seconds * 1000) : 0);
+        return timeB - timeA;
+      });
+
+      if (recentInteractionLinks.length === 0) {
+        recentList.innerHTML = `
+          <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; margin-top: 50px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+            <img src="./Link%20icon.png" alt="Link icon" style="width: 140px; height: auto; margin-bottom: -15px;">
+            <h4 style="color: #fff; font-size: 17px; font-weight: 600; margin: 0 0 8px 0; letter-spacing: -0.3px;">No recent activity</h4>
+            <p style="color: var(--text-muted); font-size: 14px; margin: 0; line-height: 1.5; max-width: 85%;">You haven't created or visited any links<br>in the past 6 hours.</p>
+          </div>
+        `;
       } else {
-        recentList.innerHTML = activeLinks.slice(0, 5).map(l => createRecentItemHTML(l)).join('');
+        recentList.innerHTML = recentInteractionLinks.slice(0, 5).map(l => createRecentItemHTML(l)).join('');
       }
 
       if (filtered.length === 0) {
@@ -2348,6 +2851,10 @@
     let forceSim = null;
     let currentZoomTransform = d3.zoomIdentity;
 
+    function estimateTextWidth(text, fontSize = 12) {
+      return (text || '').length * fontSize * 0.56;
+    }
+
     function renderConstellationMap() {
       const svg = d3.select('#network-map');
       const gEdges = d3.select('#edges');
@@ -2358,7 +2865,7 @@
       if (allCategories.length === 0) {
         overlay.style.display = 'flex';
         gEdges.html(''); gCats.html(''); gLinks.html('');
-        document.getElementById('map-legend').innerHTML = '';
+
         if (forceSim) forceSim.stop();
         return;
       } else {
@@ -2367,7 +2874,6 @@
 
       const activeLinks = allLinks.filter(l => !l.isDeleted);
 
-      // Save positions of running nodes to prevent jumping
       const coords = {};
       if (forceSim) {
         forceSim.nodes().forEach(n => {
@@ -2375,7 +2881,6 @@
         });
       }
 
-      // Build node + link arrays
       const nodes = [];
       const links = [];
 
@@ -2392,7 +2897,7 @@
         .attr('class', 'node-center pulsing-hub')
         .style('transform-origin', '400px 200px');
 
-      hubSel.html(''); // clear on re-render
+      hubSel.html('');
       hubSel.append('circle').attr('class', 'hub-glow').attr('r', 30).attr('fill', 'url(#glowHub)').attr('opacity', 0.35);
       hubSel.append('circle').attr('class', 'hub-core').attr('r', 12);
       hubSel.append('path')
@@ -2402,16 +2907,25 @@
         .attr('y', 34).text('My Universe')
         .attr('fill', 'var(--text-main)').attr('font-weight', 600);
 
-      allCategories.forEach(cat => {
+      // ---- Categories: fixed even spacing around hub ----
+      const CAT_ORBIT_RADIUS = 180;
+      const catAngleStep = (2 * Math.PI) / allCategories.length;
+
+      allCategories.forEach((cat, catIndex) => {
         const count = activeLinks.filter(l => l.cat === cat.name).length;
         const nodeId = 'cat_' + cat.id;
+        const angle = -Math.PI / 2 + catIndex * catAngleStep;
         const nodeObj = {
           id: nodeId,
           type: 'category',
           name: cat.name,
           color: cat.color,
           count,
-          radius: Math.min(16 + count * 2, 30)
+          radius: 16,
+          labelWidth: estimateTextWidth(cat.name, 12),
+          targetAngle: angle,
+          targetX: 400 + Math.cos(angle) * CAT_ORBIT_RADIUS,
+          targetY: 200 + Math.sin(angle) * CAT_ORBIT_RADIUS
         };
         if (coords[nodeId]) {
           nodeObj.x = coords[nodeId].x;
@@ -2423,34 +2937,62 @@
         links.push({ source: '__hub__', target: nodeId, kind: 'hub' });
       });
 
+      // ---- Links: fan out in a wedge under their own category ----
+      const linksByCategory = {};
       activeLinks.forEach(link => {
-        const cat = allCategories.find(c => c.name === link.cat);
-        if (!cat) return;
-        const nodeId = 'link_' + link.id;
-        const nodeObj = {
-          id: nodeId,
-          type: 'link',
-          title: link.title,
-          domain: link.domain,
-          url: link.url,
-          catName: link.cat,
-          catId: cat.id,
-          color: cat.color,
-          isFavorite: link.isFavorite,
-          linkData: link,
-          radius: link.isFavorite ? 6 : 4
-        };
-        if (coords[nodeId]) {
-          nodeObj.x = coords[nodeId].x;
-          nodeObj.y = coords[nodeId].y;
-          nodeObj.vx = coords[nodeId].vx;
-          nodeObj.vy = coords[nodeId].vy;
-        }
-        nodes.push(nodeObj);
-        links.push({ source: 'cat_' + cat.id, target: nodeId, kind: 'primary' });
+        if (!linksByCategory[link.cat]) linksByCategory[link.cat] = [];
+        linksByCategory[link.cat].push(link);
       });
 
-      // Extra "related" edges: same domain OR same notes(non-empty) across different categories
+      allCategories.forEach(cat => {
+        const catNode = nodes.find(n => n.id === 'cat_' + cat.id);
+        const siblings = linksByCategory[cat.name] || [];
+        const siblingCount = siblings.length;
+        if (siblingCount === 0) return;
+
+        // Wider wedge for categories with more links, still capped so it doesn't invade neighbors
+        const wedgeWidth = Math.min(catAngleStep * 0.92, Math.max(Math.PI * 0.55, siblingCount * 0.35));
+        const angleStep = siblingCount > 1 ? wedgeWidth / (siblingCount - 1) : 0;
+        const startAngle = catNode.targetAngle - wedgeWidth / 2;
+
+        const LINK_BASE_RADIUS = 85;
+        const LINK_RADIUS_STEP = 40;
+        const RING_COUNT = 4; // more rings = more room per category, less fighting
+
+        siblings.forEach((link, i) => {
+          const nodeId = 'link_' + link.id;
+          const linkAngle = siblingCount > 1 ? startAngle + i * angleStep : catNode.targetAngle;
+          const ringOffset = (i % RING_COUNT) * LINK_RADIUS_STEP;
+          const linkOrbitRadius = LINK_BASE_RADIUS + ringOffset;
+
+          const nodeObj = {
+            id: nodeId,
+            type: 'link',
+            title: link.title,
+            domain: link.domain,
+            url: link.url,
+            catName: link.cat,
+            catId: cat.id,
+            color: cat.color,
+            isFavorite: link.isFavorite,
+            linkData: link,
+            radius: link.isFavorite ? 6 : 4,
+            labelWidth: estimateTextWidth(link.title, 11),
+            targetAngle: linkAngle,
+            targetOrbitRadius: linkOrbitRadius
+          };
+          if (coords[nodeId]) {
+            nodeObj.x = coords[nodeId].x;
+            nodeObj.y = coords[nodeId].y;
+            nodeObj.vx = coords[nodeId].vx;
+            nodeObj.vy = coords[nodeId].vy;
+          }
+          nodes.push(nodeObj);
+          links.push({ source: 'cat_' + cat.id, target: nodeId, kind: 'primary' });
+        });
+      });
+
+      // Related edges (same domain / notes across categories)
       for (let i = 0; i < activeLinks.length; i++) {
         for (let j = i + 1; j < activeLinks.length; j++) {
           const a = activeLinks[i], b = activeLinks[j];
@@ -2463,17 +3005,14 @@
         }
       }
 
-      // Pre-resolve parent category nodes for O(1) radial constraint
       nodes.forEach(d => {
         if (d.type === 'link') {
           d.parentCat = nodes.find(n => n.id === 'cat_' + d.catId);
         }
       });
 
-      // Clear dynamic gradients
       d3.select('#network-map defs').selectAll('radialGradient[id^="catGrad_"]').remove();
 
-      // Edges
       const edgeSel = gEdges.selectAll('line')
         .data(links)
         .join('line')
@@ -2485,21 +3024,15 @@
         })
         .attr('stroke-width', d => d.kind === 'related' ? 1 : 1.5)
         .attr('stroke-dasharray', d => d.kind === 'related' ? '3,3' : '2,4')
-        .style('opacity', d => d.kind === 'related' ? 0.1 : 0.6)
+        .style('opacity', d => d.kind === 'related' ? 0.06 : 0.7)
         .style('filter', d => {
           if (d.kind === 'related') return 'none';
           const targetNode = nodes.find(n => n.id === (d.target.id || d.target));
           return targetNode ? `drop-shadow(0 0 3px ${targetNode.color})` : 'none';
         });
 
-      edgeSel.filter(d => d.kind === 'related')
-        .append('animate'); // placeholder, animated via CSS instead
+      edgeSel.filter(d => d.kind === 'related').style('animation', 'dashflow 2s linear infinite');
 
-      // dashoffset animation for related edges
-      edgeSel.filter(d => d.kind === 'related')
-        .style('animation', 'dashflow 2s linear infinite');
-
-      // Category nodes
       const catNodeSel = gCats.selectAll('g.node-category')
         .data(nodes.filter(n => n.type === 'category'), d => d.id)
         .join('g')
@@ -2513,13 +3046,11 @@
         const g = outer.append('g').attr('class', 'float-wrap')
           .style('animation-delay', ((i * 0.45) % 4) + 's');
 
-        // Wide soft outer glow (like the hub's halo)
         g.append('circle').attr('class', 'cat-fill').attr('r', d.radius * 2.4)
           .attr('fill', d.color).attr('opacity', 0.3)
           .attr('filter', 'url(#orbGlow)')
           .style('pointer-events', 'none');
 
-        // Bright lit core using a per-node radial gradient in the category color
         const gradId = 'catGrad_' + d.id;
         const grad = d3.select('#network-map defs').append('radialGradient')
           .attr('id', gradId).attr('cx', '50%').attr('cy', '50%').attr('r', '50%');
@@ -2552,7 +3083,6 @@
         tooltip.style.top = (event.clientY - rect.top) + 'px';
       }).on('mouseleave', () => tooltip.style.opacity = 0);
 
-      // Link (leaf) nodes
       const linkNodeSel = gLinks.selectAll('g.node-link')
         .data(nodes.filter(n => n.type === 'link'), d => d.id)
         .join('g')
@@ -2571,7 +3101,6 @@
           .attr('fill', d.color)
           .attr('opacity', 0.95)
           .style('filter', d => `drop-shadow(0 0 8px ${d.color})`);
-        // Lighter inner highlight so the dot reads as "lit" rather than flat
         g.append('circle').attr('r', r * 0.4)
           .attr('fill', '#fff').attr('opacity', 0.6)
           .style('pointer-events', 'none');
@@ -2596,58 +3125,50 @@
       }).on('mouseleave', () => tooltip.style.opacity = 0)
         .on('click', (event, d) => openLinkPanel(d.linkData));
 
-      // Legend
-      const legendEl = document.getElementById('map-legend');
-      legendEl.innerHTML = allCategories.map(c =>
-        `<div class="legend-item"><span class="legend-dot" style="background:${c.color}"></span>${c.name}</div>`
-      ).join('');
 
-      // Force simulation
+
+      // ---- Force sim: targeted (snowflake), not generic repulsion ----
+      const hadPreviousLayout = Object.keys(coords).length > 0;
       if (forceSim) forceSim.stop();
+
       forceSim = d3.forceSimulation(nodes)
-        .force('charge', d3.forceManyBody().strength(d => {
-          if (d.type === 'hub') return -500; // Strong hub repulsion to push categories and links outwards
-          if (d.type === 'category') return -200;
-          return -30; // link nodes repel much less so they stay tight around their category
-        }))
-        .force('center', d3.forceCenter(400, 200))
-        .force('collide', d3.forceCollide().radius(d => d.radius + 12))
+        .alpha(hadPreviousLayout ? 0.3 : 1)
+        .alphaDecay(0.02)
+        .velocityDecay(0.35)
+        .force('x', d3.forceX(d => {
+          if (d.type === 'hub') return 400;
+          if (d.type === 'category') return d.targetX;
+          const p = d.parentCat;
+          const px = p ? p.targetX : 400;
+          return px + Math.cos(d.targetAngle) * d.targetOrbitRadius;
+        }).strength(d => d.type === 'hub' ? 1 : d.type === 'category' ? 0.85 : 0.5))
+        .force('y', d3.forceY(d => {
+          if (d.type === 'hub') return 200;
+          if (d.type === 'category') return d.targetY;
+          const p = d.parentCat;
+          const py = p ? p.targetY : 200;
+          return py + Math.sin(d.targetAngle) * d.targetOrbitRadius;
+        }).strength(d => d.type === 'hub' ? 1 : d.type === 'category' ? 0.85 : 0.5))
+        .force('collide', d3.forceCollide()
+          .radius(d => d.type === 'link' ? d.radius + 14 : Math.max(d.radius + 8, d.labelWidth / 2 + 6))
+          .strength(0.7)
+          .iterations(3)
+        )
         .force('link', d3.forceLink(links).id(d => d.id)
           .distance(d => {
-            if (d.kind === 'primary') return 40; // tight orbit around category
-            if (d.kind === 'hub') return 120;    // category spacing from hub center
-            return 140; // related links
+            if (d.kind === 'hub') return CAT_ORBIT_RADIUS;
+            if (d.kind === 'primary') return d.target.targetOrbitRadius || 75;
+            return 40; // related
           })
           .strength(d => {
-            if (d.kind === 'primary') return 1.5; // pull link tight to category
-            if (d.kind === 'hub') return 0.8;
-            return 0.02; // very soft pull for related
+            if (d.kind === 'hub') return 0.7;
+            if (d.kind === 'primary') return 0.6;
+            return 0.02; // related
           })
         )
         .on('tick', ticked);
 
-
       function ticked() {
-        // Enforce outward radial constraint on link nodes so they float on the outer side (O(1) calculation)
-        nodes.forEach(d => {
-          if (d.type === 'link' && d.parentCat) {
-            const dx = d.parentCat.x - 400;
-            const dy = d.parentCat.y - 200;
-            const len = Math.sqrt(dx * dx + dy * dy);
-            if (len > 0) {
-              const ux = dx / len; // outward unit vector
-              const uy = dy / len;
-              const rx = d.x - d.parentCat.x;
-              const ry = d.y - d.parentCat.y;
-              const dot = rx * ux + ry * uy; // projection along outward vector
-              if (dot < 15) {
-                d.x += ux * (25 - dot);
-                d.y += uy * (25 - dot);
-              }
-            }
-          }
-        });
-
         edgeSel
           .attr('x1', d => d.source.x).attr('y1', d => d.source.y)
           .attr('x2', d => d.target.x).attr('y2', d => d.target.y);
@@ -2659,18 +3180,18 @@
       }
     }
 
-      function drag(sim) {
-        function dragstarted(event, d) {
-          if (!event.active && forceSim) forceSim.alphaTarget(0.3).restart();
-          d.fx = d.x; d.fy = d.y;
-        }
-        function dragged(event, d) { d.fx = event.x; d.fy = event.y; }
-        function dragended(event, d) {
-          if (!event.active && forceSim) forceSim.alphaTarget(0);
-          if (d.type !== 'category') { d.fx = null; d.fy = null; }
-        }
-        return d3.drag().on('start', dragstarted).on('drag', dragged).on('end', dragended);
+    function drag(sim) {
+      function dragstarted(event, d) {
+        if (!event.active && forceSim) forceSim.alphaTarget(0.3).restart();
+        d.fx = d.x; d.fy = d.y;
       }
+      function dragged(event, d) { d.fx = event.x; d.fy = event.y; }
+      function dragended(event, d) {
+        if (!event.active && forceSim) forceSim.alphaTarget(0);
+        if (d.type !== 'category') { d.fx = null; d.fy = null; }
+      }
+      return d3.drag().on('start', dragstarted).on('drag', dragged).on('end', dragended);
+    }
 
     // Zoom + Pan
     const zoomBehavior = d3.zoom()
@@ -2716,8 +3237,8 @@
           <button class="action-btn" onclick="window.open('${absoluteUrl}','_blank')">Open</button>
           <button class="action-btn btn-fav" data-id="${link.id}" title="${link.isFavorite ? 'Remove Favorite' : 'Add Favorite'}">
             ${link.isFavorite ?
-              '<svg width="13" height="13" viewBox="0 0 24 24" fill="var(--accent-grad-1)" stroke="var(--accent-grad-1)" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>' :
-              '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>'}
+          '<svg width="13" height="13" viewBox="0 0 24 24" fill="var(--accent-grad-1)" stroke="var(--accent-grad-1)" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>' :
+          '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>'}
           </button>
           <button class="action-btn btn-edit-link" data-id="${link.id}" title="Edit Link">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -2738,7 +3259,13 @@
 
     // Modals & Popovers
     const modalAdd = document.getElementById('add-link-modal');
-    document.getElementById('btn-add-link').addEventListener('click', () => modalAdd.classList.add('active'));
+    document.getElementById('btn-add-link').addEventListener('click', () => {
+      modalAdd.classList.add('active');
+      if (currentCategoryFilter) {
+        const catSelect = document.getElementById('new-link-category');
+        if (catSelect) catSelect.value = currentCategoryFilter;
+      }
+    });
     document.getElementById('btn-close-modal').addEventListener('click', () => modalAdd.classList.remove('active'));
 
     const btnBell = document.getElementById('btn-bell');
@@ -2747,6 +3274,179 @@
 
     const btnProfile = document.getElementById('btn-profile');
     const popProfile = document.getElementById('popover-profile');
+    const modalProfile = document.getElementById('profile-modal');
+    
+
+    document.getElementById('btn-open-profile').addEventListener('click', async (e) => {
+      e.preventDefault();
+      popProfile.classList.remove('active');
+      
+      if (currentUser) {
+        let username = 'User';
+        try {
+          const userDoc = await getDoc(doc(db, "users", currentUser.uid));
+          if (userDoc.exists()) username = userDoc.data().username || 'User';
+        } catch(e) {}
+        
+        document.getElementById('profile-modal-name').innerText = username;
+        
+        const email = currentUser.email || '';
+        document.getElementById('profile-modal-email').innerText = email;
+        const handle = email.split('@')[0];
+        document.getElementById('profile-modal-handle').innerText = '@' + handle;
+        
+        const initial = (username !== 'User' ? username : (email || 'U')).charAt(0).toUpperCase();
+        document.getElementById('profile-modal-avatar').innerText = initial;
+        
+        const joinDate = currentUser.metadata.creationTime ? new Date(currentUser.metadata.creationTime) : new Date();
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        document.getElementById('profile-modal-joined').innerText = `Joined ${monthNames[joinDate.getMonth()]} ${joinDate.getFullYear()}`;
+      }
+      
+      const activeLinks = allLinks.filter(l => !l.isDeleted);
+      document.getElementById('profile-stat-links').innerText = activeLinks.length;
+      document.getElementById('profile-stat-cats').innerText = allCategories.length;
+      document.getElementById('profile-stat-favs').innerText = activeLinks.filter(l => l.isFavorite).length;
+      document.getElementById('profile-stat-connections').innerText = allCategories.length + activeLinks.length;
+      
+      const storageBytes = JSON.stringify(allLinks).length + JSON.stringify(allCategories).length;
+      const storageKB = (storageBytes / 1024).toFixed(1);
+      document.getElementById('profile-stat-storage').innerText = storageKB > 1024 ? (storageKB/1024).toFixed(1) + ' MB' : storageKB + ' KB';
+      
+      const sessSnap = await getDocs(collection(db, "users", currentUser.uid, "sessions"));
+      document.querySelector('.setting-row .setting-val').textContent = sessSnap.size + ' active';
+
+      modalProfile.classList.add('active');
+    });
+
+    import { updatePassword, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+
+    const mainProfileView = document.querySelector('#profile-modal .profile-content-scroll:not([id])') 
+      || document.querySelectorAll('#profile-modal .profile-content-scroll')[0];
+    const pwSubview = document.getElementById('profile-subview-password');
+    const profileTitleText = document.getElementById('profile-title-text');
+    let onProfileBack = null;
+
+    function showSubview(el, title, backFn) {
+      mainProfileView.style.display = 'none';
+      el.style.display = 'flex';
+      el.style.flexDirection = 'column';
+      el.style.gap = '16px';
+      profileTitleText.innerText = title;
+      onProfileBack = backFn;
+    }
+    function showMainProfile() {
+      document.querySelectorAll('#profile-modal .profile-content-scroll').forEach(v => v.style.display = 'none');
+      mainProfileView.style.display = 'flex';
+      profileTitleText.innerText = 'Profile';
+      onProfileBack = null;
+    }
+
+    document.getElementById('btn-close-profile').addEventListener('click', () => {
+      if (onProfileBack) { showMainProfile(); }
+      else { document.getElementById('profile-modal').classList.remove('active'); }
+    });
+
+    document.addEventListener('click', async (e) => {
+      const row = e.target.closest('.setting-row');
+      if (row && row.querySelector('span')?.innerText === 'Change Password') {
+        document.getElementById('pw-current').value = '';
+        document.getElementById('pw-new').value = '';
+        document.getElementById('pw-confirm').value = '';
+        document.getElementById('pw-error').style.display = 'none';
+        showSubview(pwSubview, 'Change Password', showMainProfile);
+      }
+      
+      if (row && row.querySelector('span')?.innerText === 'Active Sessions') {
+        const listEl = document.getElementById('sessions-list');
+        listEl.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">Loading...</p>';
+        showSubview(document.getElementById('profile-subview-sessions'), 'Active Sessions', showMainProfile);
+
+        const snap = await getDocs(collection(db, "users", currentUser.uid, "sessions"));
+        const sessions = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.lastActiveAt?.seconds || 0) - (a.lastActiveAt?.seconds || 0));
+
+        const currentId = getSessionId();
+        listEl.innerHTML = sessions.map(s => {
+          const t = s.loginAt?.seconds ? new Date(s.loginAt.seconds * 1000).toLocaleString() : 'Unknown';
+          const isCurrent = s.id === currentId;
+          return `
+            <div style="display:flex; align-items:center; gap:12px; padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,0.06);">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+              <div style="flex:1;">
+                <div style="font-size:14px; font-weight:500;">${s.device}${isCurrent ? ' <span style="color:var(--success); font-size:11px;">(this device)</span>' : ''}</div>
+                <div style="font-size:12px; color:var(--text-muted);">Logged in ${t}</div>
+              </div>
+            </div>`;
+        }).join('') || '<p style="color:var(--text-muted);font-size:13px;">No sessions found.</p>';
+      }
+    });
+
+    document.getElementById('btn-submit-password').addEventListener('click', async () => {
+      const current = document.getElementById('pw-current').value;
+      const next = document.getElementById('pw-new').value;
+      const confirm = document.getElementById('pw-confirm').value;
+      const errEl = document.getElementById('pw-error');
+      errEl.style.display = 'none';
+
+      if (!current || !next || !confirm) {
+        errEl.innerText = 'Please fill in all fields.'; errEl.style.display = 'block'; return;
+      }
+      if (next !== confirm) {
+        errEl.innerText = 'New passwords do not match.'; errEl.style.display = 'block'; return;
+      }
+      if (next.length < 6) {
+        errEl.innerText = 'Password must be at least 6 characters.'; errEl.style.display = 'block'; return;
+      }
+
+      try {
+        const cred = EmailAuthProvider.credential(currentUser.email, current);
+        await reauthenticateWithCredential(currentUser, cred);
+        await updatePassword(currentUser, next);
+        showMainProfile();
+        alert('Password updated successfully.');
+      } catch (err) {
+        errEl.innerText = err.code === 'auth/wrong-password' ? 'Current password is incorrect.' : err.message;
+        errEl.style.display = 'block';
+      }
+    });
+
+    function getDeviceName() {
+      const ua = navigator.userAgent;
+      let os = 'Unknown Device';
+      if (/Windows/.test(ua)) os = 'Windows PC';
+      else if (/Mac/.test(ua)) os = 'Mac';
+      else if (/iPhone/.test(ua)) os = 'iPhone';
+      else if (/iPad/.test(ua)) os = 'iPad';
+      else if (/Android/.test(ua)) os = 'Android Device';
+      else if (/Linux/.test(ua)) os = 'Linux PC';
+      let browser = 'Browser';
+      if (/Chrome/.test(ua) && !/Edg/.test(ua)) browser = 'Chrome';
+      else if (/Safari/.test(ua) && !/Chrome/.test(ua)) browser = 'Safari';
+      else if (/Firefox/.test(ua)) browser = 'Firefox';
+      else if (/Edg/.test(ua)) browser = 'Edge';
+      return `${browser} on ${os}`;
+    }
+
+    function getSessionId() {
+      let id = localStorage.getItem('linknest_session_id');
+      if (!id) {
+        id = 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem('linknest_session_id', id);
+      }
+      return id;
+    }
+
+    async function registerSession() {
+      const sessionId = getSessionId();
+      await setDoc(doc(db, "users", currentUser.uid, "sessions", sessionId), {
+        device: getDeviceName(),
+        userAgent: navigator.userAgent,
+        loginAt: serverTimestamp(),
+        lastActiveAt: serverTimestamp()
+      }, { merge: true });
+    }
+
     btnProfile.addEventListener('click', (e) => { e.stopPropagation(); popProfile.classList.toggle('active'); popNotifs.classList.remove('active'); });
 
     document.addEventListener('click', () => { popNotifs.classList.remove('active'); popProfile.classList.remove('active'); });
@@ -2776,6 +3476,7 @@
         cat: catName,
         color: catColor,
         createdAt: serverTimestamp(),
+        lastInteractedAt: Date.now(),
         isFavorite: false,
         isDeleted: false
       };
@@ -2789,6 +3490,7 @@
       try {
         await addDoc(collection(db, "users", currentUser.uid, "links"), newLink);
       } catch (err) {
+        alert("Error adding link: " + err.message + "\nCode: " + err.code);
         console.error("Error adding link:", err);
       }
     });
@@ -2920,7 +3622,7 @@
         // Update all links belonging to the old category name to prevent orphan links
         if (oldName !== name) {
           const linksToUpdate = allLinks.filter(l => l.cat === oldName);
-          const promises = linksToUpdate.map(l => 
+          const promises = linksToUpdate.map(l =>
             updateDoc(doc(db, "users", currentUser.uid, "links", l.id), { cat: name, color: selectedEditColor })
           );
           await Promise.all(promises);
@@ -2985,6 +3687,7 @@
           createdAt: serverTimestamp()
         });
       } catch (err) {
+        alert("Error adding category: " + err.message + "\nCode: " + err.code);
         console.error("Error adding category:", err);
       }
     });
@@ -3064,6 +3767,7 @@
         // Start listeners directly (empty state for new users)
         setupCategoriesListener();
         setupDataListener();
+        registerSession();
 
       } else {
         window.location.href = 'index.html';
