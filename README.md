@@ -29,11 +29,14 @@ Built with an extreme focus on aesthetics, LinkNest features a glassmorphic dark
   - **Links**: Save URLs with automatic metadata fetching (if supported). Tag them as Favorites, edit them, or send them to the Trash.
   - **Trash System**: Soft-delete system. Links and categories are moved to a Trash view where they can be permanently deleted or restored.
 
+- **Export & Portability** 📄
+  - **PDF Export**: Generate a pixel-perfect, paginated A4 PDF document containing all your saved links and metadata for offline backup or sharing.
+
 - **Premium User Profile & Security** 🛡️
   - **Live Statistics**: The profile modal dynamically tracks your "Universe" metrics: Total Links, Categories, Favorites, Connections, and raw Storage Used.
-  - **Session Management**: Track and view all active login sessions across devices in real-time, including device type and browser info.
+  - **Session Management**: Track and view all active login sessions across devices in real-time, including accurate `Active now` / `Inactive` states.
   - **Authentication**: Secure Email/Password and Google OAuth sign-in via Firebase Auth.
-  - **Account Control**: Flows for updating passwords and deleting accounts.
+  - **Account Control**: Flows for updating passwords and a secure, permanent account deletion popup.
 
 - **Aesthetic Glassmorphism UI** 🔮
   - Vibrant neon color palettes, deep space backgrounds, and frosted glass panels (`backdrop-filter`).
