@@ -1,41 +1,89 @@
-# LinkNest 🌌
+<div align="center">
+  <img src="Link icon.png" alt="LinkNest Logo" width="120" />
+  <h1>🌌 LinkNest</h1>
+  <p><em>Your ideas and bookmarks, mapped as a cosmic constellation.</em></p>
+  
+  <p>
+    <a href="#features">Features</a> •
+    <a href="#tech-stack">Tech Stack</a> •
+    <a href="#installation">Installation</a> •
+    <a href="#architecture">Architecture</a>
+  </p>
+</div>
 
-LinkNest is a premium, highly aesthetic web application designed to help you curate, organize, and explore your saved links and ideas in an interactive digital universe.
+---
 
-## Features 🚀
+**LinkNest** is a premium, visual-first bookmarking and knowledge organization platform. Instead of burying your important links in endless folders or basic lists, LinkNest visualizes your data as an interactive, force-directed network graph. It transforms your saved resources into a digital universe where categories act as "hubs" and individual links orbit them like satellites. 
 
-- **Cosmic Constellation Map**: An interactive D3.js-driven, force-directed network graph that renders your categories and links as stars and orbiting satellites. Enjoy a hardware-accelerated, buttery-smooth CSS floating effect.
-- **Dynamic Category Management**: Create, edit, and organize categories with customized colors and icons. Renaming categories automatically cascades updates to all corresponding links.
-- **Link Curation**: Add, favorite, and edit saved links. The action group UI is compact, clean, and interactive.
-- **Real-time Synchronization**: Powered by Firebase Firestore, ensuring data changes reflect instantaneously across all panels and views.
-- **Sleek Glassmorphism UI**: Beautiful, premium dark mode aesthetics featuring backdrop-blur panels, glowing radial hubs, and vibrant gradients.
-- **Robust Authentication**: Secure email-and-password sign-in and registration powered by Firebase Authentication.
+Built with an extreme focus on aesthetics, LinkNest features a glassmorphic dark-mode UI, smooth micro-animations, and real-time syncing.
 
-## Tech Stack 🛠️
+## ✨ Features
 
-- **Core**: HTML5, Vanilla JavaScript, CSS3 variables
-- **Graphing Engine**: D3.js (Data-Driven Documents)
-- **Database & Auth**: Firebase Firestore & Firebase Authentication
-- **Icons**: SVG vectors
+- **The Constellation Map (D3.js)** 🪐
+  - Interactive, physics-based network graph mapping your links to their parent categories.
+  - Hardware-accelerated floating CSS animations for a "breathing" space effect.
+  - Hover over nodes to see tooltips; double-click a link node to open it instantly.
 
-## Getting Started ⚙️
+- **Dynamic Data Management** 📂
+  - **Categories**: Create and edit categories with custom SVG icons and gradient colors. Deleting a category automatically moves all nested links to the Trash.
+  - **Links**: Save URLs with automatic metadata fetching (if supported). Tag them as Favorites, edit them, or send them to the Trash.
+  - **Trash System**: Soft-delete system. Links and categories are moved to a Trash view where they can be permanently deleted or restored.
 
-1. Clone the repository:
+- **Premium User Profile & Security** 🛡️
+  - **Live Statistics**: The profile modal dynamically tracks your "Universe" metrics: Total Links, Categories, Favorites, Connections, and raw Storage Used.
+  - **Session Management**: Track and view all active login sessions across devices in real-time, including device type and browser info.
+  - **Authentication**: Secure Email/Password and Google OAuth sign-in via Firebase Auth.
+  - **Account Control**: Flows for updating passwords and deleting accounts.
+
+- **Aesthetic Glassmorphism UI** 🔮
+  - Vibrant neon color palettes, deep space backgrounds, and frosted glass panels (`backdrop-filter`).
+  - Seamless, single-page application (SPA) feel with smooth transitions between the Home, All Links, Favorites, and Trash views.
+
+## 🛠️ Tech Stack
+
+LinkNest is built to be lightning-fast and dependency-light on the frontend, heavily leveraging modern Web APIs and Firebase for the backend.
+
+**Frontend:**
+- **HTML5 & Vanilla JavaScript**: No heavy frameworks. Pure, performant JS.
+- **CSS3 Variables & Grid/Flexbox**: Custom-built styling system (no Tailwind/Bootstrap). 
+- **D3.js (Data-Driven Documents)**: Powers the physics engine and rendering of the constellation graph.
+
+**Backend & Data (Firebase):**
+- **Firebase Authentication**: Handles secure user sign-in and session persistence.
+- **Cloud Firestore**: NoSQL document database. Fully utilizes real-time `onSnapshot` listeners so any changes made on one device instantly reflect everywhere without a page reload.
+
+## 🚀 Installation & Setup
+
+1. **Clone the repository:**
    ```bash
    git clone https://github.com/Bhoomikaxoxo/LinkNestMain.git
    cd LinkNestMain
    ```
 
-2. Setup Firebase (optional, if you want to deploy):
-   Make sure you have the [Firebase CLI](https://firebase.google.com/docs/cli) installed.
+2. **Configure Firebase:**
+   - LinkNest requires a Firebase project to function.
+   - You must enable **Authentication** (Email/Password & Google) and **Firestore Database**.
+   - Note: The current repository includes a Firebase configuration block inside `index.html` and `dashboard.html`. For a production deployment, replace this with your own project's `firebaseConfig` object.
+
+3. **Run Locally:**
+   Because LinkNest uses ES Modules (`<script type="module">`), you cannot simply double-click the HTML file. You must serve it over a local web server.
+   
+   Using Python:
    ```bash
-   firebase login
-   firebase use --add
+   python3 -m http.server 3000
    ```
+   Or using Node (`npx`):
+   ```bash
+   npx serve .
+   ```
+   Then open `http://localhost:3000` in your browser.
 
-3. Run locally:
-   Simply open `index.html` in your browser (or use a local development server like Live Server in VS Code).
+## 📂 Project Structure
 
-## License 📄
+- `index.html` - The landing page and authentication portal (Login/Signup).
+- `dashboard.html` - The core application interface (Graph, Sidebar, Modals, Profile).
+- `Link icon.png` - Project logo and favicon assets.
+
+## 📄 License
 
 This project is open-source and available under the [MIT License](LICENSE).
