@@ -42,13 +42,14 @@
     body {
       margin: 0;
       padding: 0;
-      background: transparent;
+      background: #09070f;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       color: var(--text-main);
       height: 100vh;
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      -webkit-font-smoothing: antialiased;
     }
 
     #bg-video {
@@ -59,6 +60,11 @@
       height: 100%;
       object-fit: cover;
       z-index: -1;
+      transform: translateZ(0);
+      -webkit-transform: translateZ(0);
+      will-change: transform;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
     }
 
     /* Typography */
@@ -90,6 +96,9 @@
       -webkit-backdrop-filter: blur(8px) saturate(110%);
       border: 1px solid var(--glass-border);
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      transform: translateZ(0);
+      -webkit-transform: translateZ(0);
+      isolation: isolate;
     }
 
     /* Nested glass panels should not multiply the blur, just inherit and remain clean */
@@ -904,19 +913,16 @@
     /* Pulse animation */
     @keyframes pulse {
       0% {
-        filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
         transform: scale(1);
         opacity: 0.8;
       }
 
       50% {
-        filter: drop-shadow(0 0 25px rgba(244, 168, 196, 0.9));
         transform: scale(1.05);
         opacity: 1;
       }
 
       100% {
-        filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
         transform: scale(1);
         opacity: 0.8;
       }
@@ -930,11 +936,11 @@
 
       0%,
       100% {
-        filter: brightness(1);
+        opacity: 0.8;
       }
 
       50% {
-        filter: brightness(1.25);
+        opacity: 1;
       }
     }
 

@@ -29,6 +29,11 @@
       object-fit: cover;
       z-index: 1;
       pointer-events: none;
+      transform: translateZ(0);
+      -webkit-transform: translateZ(0);
+      will-change: transform;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
     }
 
     #overlay {
